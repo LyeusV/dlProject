@@ -1,0 +1,8 @@
+/dataset/
+/models/*
+!/models/.gitkeep
+__pycache__/
+.venv/
+node_modules/
+dist/
+.env
