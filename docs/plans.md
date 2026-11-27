@@ -99,3 +99,11 @@ Tam model hızlanması kullanıcının başlatacağı koşuda ölçülecek. Epoc
 ### Hazır tablolarla tam veri koşusu
 
 openMicLstmFull01 aynı ayarlarla ilk epoch kaydından devam etti. İkinci epoch RTX 3070 Laptop üzerinde 14,7 saniye sürdü (eğitim 12,8 sn, doğrulama 1,9 sn). Başlangıçta tablo kontrolü 0,92 sn, etiket ve bölüm listeleri 0,07 sn aldı. Terminalde eğitim kaybı 0,5395, doğrulama kaybı 0,5371 ve doğrulama macro F1 0,4541 ölçüldü. İlk epoch’un 500,4 saniyesine göre gözlenen hızlanma yaklaşık 34 kattır. Skorlar farklı epoch’lara aittir, farktan ön işlemenin model başarısına etkisi çıkarılamaz.
+
+### LSTM erken durdurma karşılaştırması
+
+openMicLstmFull01 sabır 2 ile üçüncü epoch’ta durdu. En iyi doğrulama macro F1 birinci epoch’ta 0,4893 idi. openMicLstmFull02 aynı tohum, bölümler, mimari, batch boyutu, öğrenme hızı ve 0,5 eşiğiyle sıfırdan başlatıldı. Sabır 5 seçildi. Terminalde ilk üç epoch’un kayıpları ve F1 değerleri önceki koşuyla dört ondalık basamakta eşleşti. Dördüncü epoch’ta F1 0,5043 ile eski en iyiyi aştı. Onuncu epoch’ta eğitim kaybı 0,4746, doğrulama kaybı 0,5056 ve doğrulama macro F1 0,6061 oldu. Artış 0,1168. Best ve Latest kayıtları onuncu epoch’u içeriyor. Koşu 10 epoch üst sınırına ulaştı, erken durdurma sayacı sıfırdı. Kaynaklar terminal çıktısı ve openMicLstmFull02 checkpoint geçmişidir.
+
+### Tam LSTM, sabır 10
+
+openMicLstmFull03, 12.006 eğitim ve 2.906 doğrulama kesiti, sabit Adam öğrenme hızı 0,001, gizli boyut 64, batch 16, tohum 42, üst sınır 100 epoch. Kaynaklar Best ve Latest checkpoint geçmişleridir. En düşük doğrulama kaybı epoch 26’da 0,4880 (macro F1 0,6303), en yüksek doğrulama macro F1 ise epoch 47’de 0,6409 (doğrulama kaybı 0,5298) oldu. Sonraki on epoch’ta F1 rekoru aşılmayınca eğitim epoch 57’de durdu. Epoch süreleri toplamı 244,9 saniye. Model seçimi için önceden belirlenen ölçüte göre RNN karşılaştırmasında epoch 47 kullanılacak. Geç turlarda eğitim kaybı düşerken doğrulama kaybının yükselmesi aşırı öğrenme belirtisidir.
