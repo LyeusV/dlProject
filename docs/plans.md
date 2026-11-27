@@ -24,3 +24,22 @@ Her iş paketi tamamlandığında gerçekleşen süreyi, kaynakları ve ölçül
 3. **Son aşamada, vakit kalırsa özdenetimli ön eğitim.** Yalnızca eğitim seslerinde gizlenen spektrogram bölgelerini tahmin etmeyi öğrenen bir modeli bilinen etiketlerle ince ayarla. Katkısını aynı mimarinin sıfırdan eğitilmiş sürümüyle ölç. Bu deney gelecek çalışmalara bırakılabilir.
 
 Gece bütçesi için i7-12700H ve RTX 3070 Laptop üzerinde önce basit RNN ve LSTM ile doğrulama dahil birer epoch zamanla. Her modelin ölçülen süresini planlanan epoch sayısıyla çarp. Arayüz, değerlendirme ve rapora süre ayırdıktan sonra ek deneylere karar ver.
+
+## Gerçekleşen veri bölümü
+
+`python src/prepareSplits.py` komutu OpenMIC metadata dosyası ve resmî split01 listelerinden `dataset/preparedSplits/` altında sıralı kesit listeleri üretir. Python 3.12.10 ile sanatçı kimliklerini metin olarak sıralayıp 42 tohumuyla karıştırdık. Uygun sanatçıların %20’sini doğrulamaya ayırdık. Sanatçı 15155’in üç eğitim kaydını deney dışında tuttuk. Eğitim, doğrulama ve test sanatçı kümeleri ayrıktır.
+
+| Bölüm | Kesit | Tüm kesitlerde pay | Sanatçı |
+|---|---:|---:|---:|
+| Eğitim | 12.006 | %60,030 | 4.094 |
+| Doğrulama | 2.906 | %14,530 | 1.024 |
+| Resmî test | 5.085 | %25,425 | 1.709 |
+| Deney dışı | 3 | %0,015 | 1 |
+
+Sıradaki adım ortak log-Mel dönüşümünü kurmak ve eğitim kesitlerinde spektrogram, sınıf sırası ve etiket maskesi eşleşmesini kontrol etmektir.
+
+## Veri temizliğinden sonra model deneyleri
+
+Önce eğitim ve doğrulamada sınıf başına pozitif, negatif ve bilinmeyen sayıları kontrol et. Bir eğitim kesitinde ses, hedef ve maske eşleşmesini göster. Ardından ortak log-Mel dönüşümüyle önce LSTM kur. Her sınıf için ayrı bir çıktı üret. Kısa denemede öğrenme hızı, gizli durum boyutu ve batch boyutunu kaydet. Ayarları doğrulama macro F1 ile seç. Basit RNN için aynı bölümleri, ön işlemeyi, maskeyi ve karşılaştırılabilir ayar arama bütçesini kullan.
+
+Uzun eğitim öncesi doğrulama macro F1 belirlenen sayıda epoch boyunca iyileşmezse eğitimi durduracak early stopping uygula. Her epoch sonunda devam etmek için son durumu, skor yükseldiğinde değerlendirme için en iyi durumu kaydet. Örnek dosyalar `models/openMicLstmRun01Latest.pt` ve `models/openMicLstmRun01Best.pt`. Son durum model ve optimizer ağırlıklarını, epoch, deney ayarları, en iyi skor ve erken durdurma sayacını içersin. Kısa denemede kayıttan eğitime devam etmeyi doğrula.

@@ -1,4 +1,4 @@
-# OpenMIC-2018 veri incelemesi
+﻿# OpenMIC-2018 veri incelemesi
 
 **Derin Öğrenmeye Giriş · Analiz bölümü için çalışma notu**
 
@@ -65,3 +65,106 @@ Kapsama her sınıf için bilinen etiket sayısının 20.000 kesite oranıdır. 
 1. Humphrey, E. J., Durand, S. ve McFee, B. (2018). *OpenMIC-2018: An Open Dataset for Multiple Instrument Recognition*. ISMIR 2018. [Makale](https://brianmcfee.net/papers/ismir2018_openmic.pdf)
 2. Humphrey, E. J., Durand, S. ve McFee, B. (2018). *OpenMIC-2018*, v1.0.0. Zenodo. DOI 10.5281/zenodo.1432913. [Veri seti, indirme ve lisans bilgileri](https://zenodo.org/records/1432913)
 3. OpenMIC geliştiricileri. *OpenMIC-2018 baseline model tutorial*. [Etiket maskesi, sınıf sırası ve bölümleme](https://github.com/cosmir/openmic-2018/blob/master/examples/modeling-baseline.ipynb)
+
+## Eğitim için sütun seçimi
+
+Analiz birimi bir ses kesitidir. Metadata CSV başlığındaki alanları şu şekilde kullanacağız.
+
+| Kullanım | Alanlar |
+|---|---|
+| Ses, bölüm ve hedef satırını eşleştirme | `sample_key` |
+| Sanatçı ve kaynak parça çakışmasını denetleme | `artist_id`, `track_id` |
+| Kesitin kaynak parçadaki başlangıcını izleme | `start_time` |
+| Eğitim tablosundan çıkarılan albüm ve sanatçı bilgileri | `album_id`, `album_title`, `album_url`, `artist_name`, `artist_url`, `artist_website` |
+| Kaynakta saklanan lisans ve hak bilgileri | `license_image_file`, `license_image_file_large`, `license_parent_id`, `license_title`, `license_url`, `track_copyright_c`, `track_copyright_p` |
+| Eğitim tablosundan çıkarılan açıklama ve içerik bilgileri | `tags`, `track_title`, `track_comments`, `track_composer`, `track_explicit`, `track_explicit_notes`, `track_genres`, `track_information`, `track_instrumental`, `track_language_code`, `track_lyricist`, `track_publisher` |
+| Eğitim tablosundan çıkarılan teknik, katalog ve kullanım bilgileri | `track_bit_rate`, `track_date_created`, `track_date_recorded`, `track_disc_number`, `track_duration`, `track_favorites`, `track_file`, `track_image_file`, `track_interest`, `track_listens`, `track_number`, `track_url` |
+
+Bireysel yanıt dosyasındaki `sample_key, worker_id, worker_trust, channel, instrument, response` ve toplu yanıt dosyasındaki `sample_key, instrument, relevance, num_responses` etiketlerin kaynağını denetlemeye yarar. Eğitim örneği hazırlanırken kesit anahtarıyla ses dosyası ve resmî NPZ satırı eşleştirilecek. Model girdisi sesten hesaplanan log-Mel dizisi olacak. Hedefler için sınıf sırasını class-map.json belirleyecek. Bilinen hücrelerde Y_true >= 0.5 pozitif, daha küçük değer negatif kabul edilecek. Y_mask kapalıysa o hücre kayıp ve metrik hesabı dışında kalacak.
+## Sütun rehberi
+
+🎧 Model girdisi · 🎯 Öğrenme hedefi ve maske · 🔑 Eşleştirme · 🔍 Denetim · ➖ Eğitim dışında
+
+| Kaynak | Alan | Karar |
+|---|---|---|
+| Ses | 🎧 10 saniyelik kesit | RNN ve LSTM için zaman sıralı log-Mel girdisi üretilecek. |
+| NPZ | 🎯 `Y_true` | 20.000 × 20 uzlaşma skoru. Bilinen hücrelerde 0,5 ve üzeri pozitif hedef. |
+| NPZ | 🎯 `Y_mask` | 20.000 × 20 gözlem işareti. Bilinmeyenleri kayıp ve metriklerden çıkarır. |
+| NPZ | 🔑 `sample_key` | 20.000 ses ve etiket satırını eşleştirir. |
+| NPZ | ➖ `X` | 20.000 × 10 × 128 hazır VGGish özelliği. Bu deneyde iki modelin ortak girdisi özgün sesten üretilecek. |
+| class-map.json | 🔑 Sınıf adı ve indeksi | 20 hedef sütununun anlamını belirler. Gitar 8, piyano 12, vokal 19 numaralı sütundadır. |
+| Resmî bölüm listeleri | 🔑 Başlıksız kesit anahtarı | Eğitim havuzunu ve ayrılmış testi tanımlar. |
+
+### Metadata dosyasının 41 sütunu
+
+| Sütun | Açıklama | Kullanım |
+|---|---|---|
+| `track_id` | Parça kimliği | 🔍 Parça tekrarını denetleme |
+| `album_id` | Albüm kimliği | ➖ |
+| `album_title` | Albüm adı | ➖ |
+| `album_url` | Albüm bağlantısı | ➖ |
+| `artist_id` | Sanatçı kimliği | 🔍 Bölümleme |
+| `artist_name` | Sanatçı adı | ➖ |
+| `artist_url` | Sanatçı sayfası | ➖ |
+| `artist_website` | Sanatçı sitesi | ➖ |
+| `license_image_file` | Lisans görseli | ➖ |
+| `license_image_file_large` | Büyük lisans görseli | ➖ |
+| `license_parent_id` | Üst lisans kimliği | ➖ |
+| `license_title` | Lisans adı | ➖ |
+| `license_url` | Lisans bağlantısı | ➖ |
+| `tags` | Katalog etiketleri | ➖ |
+| `track_bit_rate` | Kaynak kaydın bit hızı | ➖ |
+| `track_comments` | Parça yorumları | ➖ |
+| `track_composer` | Besteci | ➖ |
+| `track_copyright_c` | Telif bilgisi | ➖ |
+| `track_copyright_p` | Fonogram hakları | ➖ |
+| `track_date_created` | Katalog kaydının oluşturulma tarihi | ➖ |
+| `track_date_recorded` | Kayıt tarihi | ➖ |
+| `track_disc_number` | Disk numarası | ➖ |
+| `track_duration` | Kaynak parçanın süresi | ➖ |
+| `track_explicit` | İçerik uyarısı | ➖ |
+| `track_explicit_notes` | İçerik uyarısı açıklaması | ➖ |
+| `track_favorites` | Favorilere eklenme sayısı | ➖ |
+| `track_file` | Kaynak dosya adı | ➖ |
+| `track_genres` | Müzik türleri | ➖ |
+| `track_image_file` | Parça görseli | ➖ |
+| `track_information` | Parça açıklaması | ➖ |
+| `track_instrumental` | Enstrümantal kayıt işareti | ➖ |
+| `track_interest` | İlgi göstergesi | ➖ |
+| `track_language_code` | Dil kodu | ➖ |
+| `track_listens` | Dinlenme sayısı | ➖ |
+| `track_lyricist` | Söz yazarı | ➖ |
+| `track_number` | Albümdeki sıra | ➖ |
+| `track_publisher` | Yayımcı | ➖ |
+| `track_title` | Parça adı | ➖ |
+| `track_url` | Parça bağlantısı | ➖ |
+| `sample_key` | Kesit anahtarı | 🔑 Ses ve etiket eşleştirme |
+| `start_time` | Kaynak parçada başlangıç zamanı | 🔍 Kesitin yerini izleme |
+
+Kimliklerin sayısal büyüklüğü müzikal anlam taşımaz. Tür, başlık, katalog etiketleri ve enstrümantal kayıt işareti cevaba ipucu verebilir. Dinlenme ve beğeni sayıları dinleyici davranışını ölçer. Dosya kalitesini kontrol ederken orijinal şarkının katalog bilgisi yerine kesitin ölçülen süresi, kanal sayısı ve örnekleme hızı kullanılır. Lisans ve atıf alanları kaynak arşivinde korunur.
+
+### Etiket CSV’lerindeki tüm sütunlar
+
+| Dosya | Sütun | Kullanım |
+|---|---|---|
+| Bireysel | 🔑 `sample_key` | Yanıtı kesitle eşleştirir. |
+| Bireysel | 🔍 `worker_id` | Yanıt veren kişiyi ayırt eder. |
+| Bireysel | 🔍 `worker_trust` | Yanıt verenin güven puanını gösterir. |
+| Bireysel | 🔍 `channel` | Yanıtın toplandığı kanalı belirtir. |
+| Bireysel | 🔍 `instrument` | Hangi sınıfın sorulduğunu gösterir. |
+| Bireysel | 🔍 `response` | Bir kişinin yanıtını verir. |
+| Birleştirilmiş | 🔑 `sample_key` | Yargıyı kesitle eşleştirir. |
+| Birleştirilmiş | 🔍 `instrument` | Yargının ait olduğu sınıfı gösterir. |
+| Birleştirilmiş | 🔍 `relevance` | Dinleyici yanıtlarından elde edilen varlık skorunu verir. |
+| Birleştirilmiş | 🔍 `num_responses` | Yargıya katkı veren yanıt sayısını gösterir. |
+
+Bu dosyalar etiketlerin nasıl oluştuğunu incelemek içindir. Her yanıtı ayrı eğitim örneği yapmak çok yanıt verilen kesitleri fazladan ağırlıklandırır. Eğitim hedefleri NPZ’den okunarak yukarıda ölçülen yinelenen CSV satırlarının etkisi önlenir.
+
+### Gerçek bir eğitim örneği
+
+Eğitim listesindeki `001383_134400` kesitinde toplu etiketler gitar 1, flüt 0 ve klarnet 0 olarak kayıtlıdır. Piyano için yargı bulunmaz. Modelin bu kesitteki hatası hesaplanırken gitar, flüt ve klarnet tahminleri puanlanır. Bu etiketler kesitin tamamına aittir. Gitarın hangi saniyede çaldığı veya ayrı gitar kanalı verilmez.
+
+### Sanatçı neden raporda geçiyor?
+
+Aynı sanatçının gitar ve piyano kayıtları eğitimde birlikte bulunabilir. Her biri kendi sesi ve etiketleriyle öğrenmeye katkı verir. Sanatçı kimliği listeleri hazırlarken kayıtları birlikte tutmak için kullanılır. Böylece doğrulama skoru, eğitimde karşılaşılmayan sanatçılardaki başarıyı ölçer. Benzer kayıt koşullarının skoru etkileyebilmesi bu tercihin gerekçesidir. Bu etkinin büyüklüğünü ölçmedik. Resmî testte de bulunan tek sanatçının eğitim havuzundaki üç kesiti bu deneyin dışında tutuldu. Kaynak sesler arşivde duruyor.
+
