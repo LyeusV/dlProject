@@ -22,3 +22,7 @@ Yerel denetimde resmî eğitim ve test arasında ortak kaynak parça bulunmadı.
 **Genişleme noktası:** Ses okuma ve zaman damgalı kesit üretimini modelden, modeli de arayüzden ayrı tutmak yeterli. İleride aynı ses ve zaman bilgisi, nota yüksekliği ve sürelerini tahmin eden ayrı bir modele verilebilir. Akor, ölçü, vokal melodisi ve gitarın tel/perde seçimi için ayrıca uygun referanslar gerekir. Bu dönemin teslimi, enstrüman ve vokal varlığını ölçebilen model ile onun demosudur.
 
 Bu araştırma yayımlanan verilere ve belgelere dayanıyor. Yerel ses ve etiket denetimi ilk uygulama adımıdır.
+
+## NSynth değerlendirmesi
+
+NSynth, tek nota düzeyinde perde ve tını çalışmaları için 305.979 örnek içeriyor. Ders projesinde ise gerçek müzik kesitlerinde birden fazla enstrüman ve vokal birlikte duyulabiliyor. Bu nedenle ana veri seti olarak OpenMIC-2018 seçildi. [NSynth veri açıklaması](https://magenta.tensorflow.org/datasets/nsynth) · [OpenMIC veri incelemesi](datasetAudit.md)
