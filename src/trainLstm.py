@@ -68,6 +68,27 @@ class InstrumentRnn(nn.Module):
         return self.classifier(sequence.mean(dim=1))
 
 
+class InstrumentCnn(nn.Module):
+    def __init__(self, hidden, outputs):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(1, 16, kernel_size=3, stride=(2, 1), padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(32, hidden, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d((1, 4)),
+        )
+        self.classifier = nn.Linear(hidden * 4, outputs)
+
+    def forward(self, features):
+        pooled = self.features(features.unsqueeze(1))
+        return self.classifier(pooled.flatten(1))
+
+
 def run_epoch(model, loader, device, optimizer=None):
     model.train(optimizer is not None)
     loss_sum = 0.0
@@ -143,13 +164,14 @@ def main(architecture="LSTM"):
     validation = read_data("validation", args.validation_limit, lookup, targets, masks, seed, cache)
     print(f'Cache checks {cache_seconds:.2f}s, labels and split loading {time.perf_counter()-started-cache_seconds:.2f}s')
     config = dict(hidden=args.hidden, lr=args.lr, batchSize=args.batch_size, seed=seed,
-                  patience=args.patience, classes=classes, threshold=0.5, architecture=f"{architecture}-mean",
+                  patience=args.patience, classes=classes, threshold=0.5,
+                  architecture="CNN-2d-pool4" if architecture == "CNN" else f"{architecture}-mean",
                   sampleRate=SAMPLE_RATE, frame=FRAME, hop=HOP, bands=BANDS,
                   featureCodeHash=hashlib.sha256((ROOT / "src/audioFeatures.py").read_bytes()).hexdigest(),
                   splitHashes=[hashlib.sha256("\n".join(ds.keys).encode()).hexdigest()
                                for ds in (train, validation)])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model_type = InstrumentRnn if architecture == "RNN" else InstrumentLstm
+    model_type = {"RNN": InstrumentRnn, "LSTM": InstrumentLstm, "CNN": InstrumentCnn}[architecture]
     model = model_type(args.hidden, len(classes)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     history, best_score, stale = [], -1.0, 0

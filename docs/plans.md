@@ -118,3 +118,19 @@ Kaynaklar openMicRnnFull01 ve openMicLstmFull03 koşularının yerel Best ve Lat
 | LSTM | 34.580 | 47 | 0,6409 | 0,5298 | 57 | 244,9 sn |
 
 LSTM doğrulama macro F1 ölçütünde 0,0331 önde. RNN’de 15–24. epoch’lar 14. epoch’un skorunu aşmadı. Sonuçlar tek tohum ve ortak gizli boyutla yapılan karşılaştırmaya aittir. Resmî test değerlendirmesi eşik seçiminden sonra yapılacak.
+
+### 2D CNN deneyi
+
+openMicCnnFull01 için aynı bölüm listeleri, önceden hazırlanmış log-Mel girdileri, etiket maskesi ve eğitim döngüsü kullanılır. Üç adet 3 × 3 evrişim katmanında 16, 32 ve 64 filtre vardır. İlk katmanda zaman ekseninde adım 2 kullanılır. İlk iki katmandan sonra maksimum havuzlama uygulanır. Son katmanın çıktısı zaman boyunca ortalanır ve frekans ekseninde dört bölge korunur. Doğrusal katman 20 sınıf skoru üretir. Parametre sayısı 28.436. Adam öğrenme hızı 0,001, batch 16, tohum 42, sabır 10, üst sınır 100 epoch ve seçim eşiği 0,5. GPU üzerinde 16 doğrulama kesitinde ileri geçiş, maskeli kayıp ve ağırlıkların tekrar yüklenmesi kontrol edildi. Eğitim sonucunda en iyi doğrulama macro F1 ve süre kaydedilecek.
+
+### Üç modelin doğrulama sonuçları
+
+Aşağıdaki sonuçlar aynı 2.906 doğrulama kesitindeki bilinen etiketlere ve 0,5 karar eşiğine aittir. Kaynaklar her koşunun Best ve Latest checkpoint geçmişleridir. Süre, eğitim ve doğrulamayı içeren epoch sürelerinin toplamıdır.
+
+| Model | Koşu | En iyi epoch | Macro F1 | Seçilen epoch’ta doğrulama kaybı | Tamamlanan epoch | Toplam süre |
+|---|---|---:|---:|---:|---:|---:|
+| 2D CNN | openMicCnnFull01 | 9 | 0,6822 | 0,4708 | 19 | 78,4 sn |
+| LSTM | openMicLstmFull03 | 47 | 0,6409 | 0,5298 | 57 | 244,9 sn |
+| Standart RNN | openMicRnnFull01 | 14 | 0,6078 | 0,5170 | 24 | 92,1 sn |
+
+Tek tohumlu bu karşılaştırmada en yüksek doğrulama macro F1 skorunu openMicCnnFull01Best.pt aldı. CNN doğrulama kaybı 12. epoch’ta 0,4542 ile en düşük değerine ulaştı. Model seçim ölçütü macro F1 olduğu için dokuzuncu epoch saklandı. 10–19. epoch’larda bu skor aşılmadı. Resmî test değerlendirmesi model ve eşik seçiminden sonra yapılacak.

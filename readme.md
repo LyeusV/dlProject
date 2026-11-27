@@ -67,3 +67,13 @@ Kesintiden sonra son tamamlanan epoch kaydını yüklemek için:
 ```
 
 En yüksek doğrulama macro F1 skorunu ve o epoch’u LSTM referansıyla karşılaştıracağız (47. epoch, 0,6409). RNN ağırlıkları models/openMicRnnFull01Best.pt ve models/openMicRnnFull01Latest.pt dosyalarına yazılır.
+
+## 2D CNN karşılaştırması
+
+CNN aynı 498 × 64 log-Mel tablosunda zaman ve frekans komşuluklarını birlikte işler. İlk tam veri koşusu:
+
+```powershell
+.\.venv\Scripts\python.exe .\src\trainCnn.py --run openMicCnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10
+```
+
+Kesintiden sonra aynı komuta `--resume` eklenir. Modelleri aynı 0,5 eşiğinde en yüksek doğrulama macro F1 ile karşılaştırıyoruz.
