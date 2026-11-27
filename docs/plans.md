@@ -56,3 +56,23 @@ Proje kökünde PowerShell komutu:
 ```
 
 Varsayılan üst sınır 3 epoch. Doğrulama macro F1 artmadan 2 epoch geçerse eğitim durur. Her tamamlanan epoch sonunda kayıp, süre, macro F1, model, optimizer ve durdurma sayacı Latest.pt dosyasına yazılır. Skor iyileşince Best.pt de yazılır. Kesinti sonrası aynı komuta `--resume` eklenir. Tamamlanmamış epoch baştan çalışır. Ayrı deney için örneğin `--run openMicLstmPilot02` kullanılabilir. Eğitim ve doğrulama sınırları 0 seçilirse ilgili listenin tamamı kullanılır.
+
+### İlk koşunun sonucu
+
+`openMicLstmPilot01` koşusu CUDA üzerinde 512 eğitim ve 256 doğrulama kesitiyle üç epoch tamamladı. Kaynaklar terminal çıktısı ve model kayıtlarındaki deney geçmişidir.
+
+| Epoch | Eğitim kaybı | Doğrulama kaybı | Doğrulama macro F1 | Süre |
+|---:|---:|---:|---:|---:|
+| 1 | 0,6736 | 0,6280 | 0,3927 | 25,8 sn |
+| 2 | 0,6187 | 0,6062 | 0,3886 | 20,6 sn |
+| 3 | 0,5874 | 0,5927 | 0,4369 | 21,5 sn |
+
+Komutun toplam süresi 1 dk 12 sn. En yüksek doğrulama macro F1 üçüncü epoch’ta ölçüldü. Best ve Latest dosyaları bu epoch’u içeriyor. Koşu üç epoch sınırına ulaştı. Resmî test kullanılmadı.
+
+Devam denemesinde 4. epoch 20,7 sn sürdü. Eğitim kaybı 0,5651, doğrulama kaybı 0,5858 ve macro F1 0,4226 oldu. En iyi kayıt üçüncü epoch’ta kaldı.
+
+### Tam veri için süre referansı
+
+Kullanıcının terminal ölçümü, kod sürümü 9acca42. openMicLstmFull01 ilk epoch, RTX 3070 Laptop, batch 16, eğitim 12.006 ve doğrulama 2.906 kesit. Eğitim kaybı 0,5735, doğrulama kaybı 0,5492, doğrulama macro F1 0,4893. Eğitim ve doğrulama birlikte 500,4 saniye, komut toplam 8 dk 24 sn sürdü. Bu koşuda ses her okumada yeniden dönüştürüldü.
+
+Sonraki deneyde aynı bölümler ve dönüşümle hazırlama, diskten okuma, eğitim ve doğrulama sürelerini ayıracağız. Önce eğitim ve doğrulamanın ortak kullanacağı tabloları üreteceğiz. Sonra kayıtların yeniden kullanıldığını ve önceki temsille eşleştiğini kontrol edeceğiz.
