@@ -76,3 +76,26 @@ Devam denemesinde 4. epoch 20,7 sn sürdü. Eğitim kaybı 0,5651, doğrulama ka
 Kullanıcının terminal ölçümü, kod sürümü 9acca42. openMicLstmFull01 ilk epoch, RTX 3070 Laptop, batch 16, eğitim 12.006 ve doğrulama 2.906 kesit. Eğitim kaybı 0,5735, doğrulama kaybı 0,5492, doğrulama macro F1 0,4893. Eğitim ve doğrulama birlikte 500,4 saniye, komut toplam 8 dk 24 sn sürdü. Bu koşuda ses her okumada yeniden dönüştürüldü.
 
 Sonraki deneyde aynı bölümler ve dönüşümle hazırlama, diskten okuma, eğitim ve doğrulama sürelerini ayıracağız. Önce eğitim ve doğrulamanın ortak kullanacağı tabloları üreteceğiz. Sonra kayıtların yeniden kullanıldığını ve önceki temsille eşleştiğini kontrol edeceğiz.
+
+### Paylaşılan log-Mel tabloları
+
+`src/prepareFeatures.py` özgün log-Mel dönüşümünü dört CPU işçisiyle çalıştırır. Eğitim ve doğrulamadaki 14.912 kesit, `dataset/logMelCache/` altında 156 NumPy dosyasına yazıldı (1.901.121.024 bayt). Her dosyada kesit anahtarları sıralıdır. Dosya adı dönüşüm kodu ve kaynak anahtarları, dosya boyutları ve son değişiklik zamanlarından türetilir. Hazırlık kesilirse tamamlanan dosyalar yeniden kullanılır. Başlangıçta eğitim kodu kaynak imzalarını, tablo boyutunu ve veri türünü kontrol eder, dosyaları salt okunur bellek eşlemesiyle açar. Bölüm listesini veya ses dönüşümünü değiştirince etkilenen dosya grupları yeniden hazırlanmalıdır. Model ve öğrenme hızı değişiklikleri cache kimliğine dahil değildir.
+
+| Ölçüm | Sonuç |
+|---|---:|
+| İlk üretim, süreç başlangıcından son dosyanın yazılmasına kadar | yaklaşık 5 dk 57 sn |
+| İkinci hazırlık çalıştırması | 2,44 sn, 14.912 yeniden kullanım, 0 yeni tablo |
+| Eğitim giriş yoluyla cache kontrolü ve açılışı, ayrı ölçüm | 0,68 sn |
+| NPZ hedef, maske ve bölüm listelerini yükleme | 0,08 sn |
+| Eğitimdeki tüm tabloları batch 16 ile okuma | 2,71 sn |
+| Doğrulamadaki tüm tabloları batch 16 ile okuma | 0,68 sn |
+
+Disk okuma deneyi üretimden hemen sonra yapıldı, işletim sisteminin dosya önbelleğinden yararlanabilir. Model hesaplaması bu sürelere dahil değildir. Sabit tohumla seçilen 16 kesitte disk tablosu ile özgün dönüşüm 1e-5 mutlak ve bağıl tolerans içinde eşleşti.
+
+İlk üretim devam ederken tek işçili ayrı bir 96 kesit örnekleminde toplam dönüşüm 4,52 sn sürdü. Ses açma ve çözme 2,06 sn, mono ortalama 0,68 sn, yeniden örnekleme 0,67 sn, FFT 0,39 sn, kalan işlemler yaklaşık 0,72 sn tuttu. İlk tam üretimin ayrı yazma süresi kaydedilemedi. Betik sonraki üretimlerde kontrol, çıkarım ve disk yazma sürelerini ayrı basar. GPU ile FFT ve Mel çarpımı yapılabilir. OGG çözme ve taşımayı da içeren uçtan uca GPU süresi ölçülmedi. Şimdiki CPU yolunun çıktıları hazır olduğundan model deneylerinde bu maliyet tekrarlanmayacak.
+
+Tam model hızlanması kullanıcının başlatacağı koşuda ölçülecek. Epoch çıktısı ve checkpoint geçmişi eğitim ve doğrulama sürelerini ayrıca içerir. Süre karşılaştırmasında önceki batch boyutu, veri bölümleri ve model ayarları korunmalıdır.
+
+### Hazır tablolarla tam veri koşusu
+
+openMicLstmFull01 aynı ayarlarla ilk epoch kaydından devam etti. İkinci epoch RTX 3070 Laptop üzerinde 14,7 saniye sürdü (eğitim 12,8 sn, doğrulama 1,9 sn). Başlangıçta tablo kontrolü 0,92 sn, etiket ve bölüm listeleri 0,07 sn aldı. Terminalde eğitim kaybı 0,5395, doğrulama kaybı 0,5371 ve doğrulama macro F1 0,4541 ölçüldü. İlk epoch’un 500,4 saniyesine göre gözlenen hızlanma yaklaşık 34 kattır. Skorlar farklı epoch’lara aittir, farktan ön işlemenin model başarısına etkisi çıkarılamaz.

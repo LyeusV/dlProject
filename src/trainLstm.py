@@ -12,15 +12,17 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, log_mel
+from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE
+from prepareFeatures import read_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "dataset/openmic-2018"
 
 
 class Clips(Dataset):
-    def __init__(self, keys, targets, masks):
+    def __init__(self, keys, targets, masks, cache):
         self.keys = keys
+        self.cache = cache
         self.targets = torch.tensor(targets, dtype=torch.float32)
         self.masks = torch.tensor(masks, dtype=torch.bool)
 
@@ -29,18 +31,19 @@ class Clips(Dataset):
 
     def __getitem__(self, index):
         key = self.keys[index]
-        features = log_mel(DATA / "audio" / key[:3] / f"{key}.ogg")
+        array, row = self.cache[key]
+        features = array[row].copy()
         return torch.from_numpy(features), self.targets[index], self.masks[index]
 
 
-def read_data(split, limit, lookup, targets, masks, seed):
+def read_data(split, limit, lookup, targets, masks, seed, cache):
     path = ROOT / "dataset/preparedSplits" / f"{split}.csv"
     keys = path.read_text().splitlines()
     random.Random(seed).shuffle(keys)
     if limit:
         keys = keys[:limit]
     rows = [lookup[key] for key in keys]
-    return Clips(keys, targets[rows], masks[rows])
+    return Clips(keys, targets[rows], masks[rows], cache)
 
 
 class InstrumentLstm(nn.Module):
@@ -117,13 +120,17 @@ def main():
 
     seed = 42
     torch.manual_seed(seed)
+    started = time.perf_counter()
+    cache = read_cache()
+    cache_seconds = time.perf_counter() - started
     mapping = json.loads((DATA / "class-map.json").read_text())
     classes = sorted(mapping, key=mapping.get)
     with np.load(DATA / "openmic-2018.npz", allow_pickle=True, encoding="latin1") as labels:
         lookup = {key: i for i, key in enumerate(labels["sample_key"])}
         targets, masks = labels["Y_true"] >= 0.5, labels["Y_mask"]
-    train = read_data("train", args.train_limit, lookup, targets, masks, seed)
-    validation = read_data("validation", args.validation_limit, lookup, targets, masks, seed)
+    train = read_data("train", args.train_limit, lookup, targets, masks, seed, cache)
+    validation = read_data("validation", args.validation_limit, lookup, targets, masks, seed, cache)
+    print(f'Cache checks {cache_seconds:.2f}s, labels and split loading {time.perf_counter()-started-cache_seconds:.2f}s')
     config = dict(hidden=args.hidden, lr=args.lr, batchSize=args.batch_size, seed=seed,
                   patience=args.patience, classes=classes, threshold=0.5, architecture="LSTM-mean",
                   sampleRate=SAMPLE_RATE, frame=FRAME, hop=HOP, bands=BANDS,
@@ -150,6 +157,7 @@ def main():
         generator = torch.Generator().manual_seed(seed + epoch)
         train_loader = DataLoader(train, batch_size=args.batch_size, shuffle=True, generator=generator)
         train_loss, _ = run_epoch(model, train_loader, device, optimizer)
+        train_seconds = time.perf_counter() - started
         val_loss, score = run_epoch(model, DataLoader(validation, batch_size=args.batch_size), device)
         if not np.isfinite([train_loss, val_loss, score]).all():
             raise ValueError("Nonfinite loss or F1. Check label coverage and audio.")
@@ -158,14 +166,15 @@ def main():
         best_score = max(score, best_score)
         seconds = time.perf_counter() - started
         history.append(dict(epoch=epoch, trainLoss=train_loss, validationLoss=val_loss,
-                            macroF1=score, seconds=seconds))
+                            macroF1=score, seconds=seconds, trainSeconds=train_seconds,
+                            validationSeconds=seconds-train_seconds))
         state = dict(config=config, history=history, model=model.state_dict(),
                      optimizer=optimizer.state_dict(), bestScore=best_score, stale=stale)
         if improved:
             save_checkpoint(best, state)
         save_checkpoint(latest, state)
         print(f"Epoch {epoch}: train loss {train_loss:.4f}, validation loss {val_loss:.4f}, "
-              f"macro F1 {score:.4f}, {seconds:.1f}s", flush=True)
+              f"macro F1 {score:.4f}, {seconds:.1f}s (train {train_seconds:.1f}s, validation {seconds-train_seconds:.1f}s)", flush=True)
         if stale >= args.patience:
             print("Early stopping.")
             break
