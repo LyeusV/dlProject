@@ -1,4 +1,4 @@
-﻿"""OpenMIC LSTM pilot. Run from the project environment."""
+﻿"""OpenMIC recurrent model training. Run from the project environment."""
 import argparse
 import hashlib
 import json
@@ -57,6 +57,17 @@ class InstrumentLstm(nn.Module):
         return self.classifier(sequence.mean(dim=1))
 
 
+class InstrumentRnn(nn.Module):
+    def __init__(self, hidden, outputs):
+        super().__init__()
+        self.rnn = nn.RNN(BANDS, hidden, batch_first=True, nonlinearity="tanh")
+        self.classifier = nn.Linear(hidden, outputs)
+
+    def forward(self, features):
+        sequence, _ = self.rnn(features)
+        return self.classifier(sequence.mean(dim=1))
+
+
 def run_epoch(model, loader, device, optimizer=None):
     model.train(optimizer is not None)
     loss_sum = 0.0
@@ -93,7 +104,7 @@ def save_checkpoint(path, state):
     os.replace(temporary, path)
 
 
-def main():
+def main(architecture="LSTM"):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -102,7 +113,7 @@ def main():
     parser.add_argument("--patience", type=int, default=2)
     parser.add_argument("--train-limit", type=int, default=512, help="0 uses all training clips")
     parser.add_argument("--validation-limit", type=int, default=256, help="0 uses all validation clips")
-    parser.add_argument("--run", default="openMicLstmPilot01")
+    parser.add_argument("--run", default=f"openMic{architecture.title()}Pilot01")
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if not args.run.isascii() or not args.run.isalnum():
@@ -132,13 +143,14 @@ def main():
     validation = read_data("validation", args.validation_limit, lookup, targets, masks, seed, cache)
     print(f'Cache checks {cache_seconds:.2f}s, labels and split loading {time.perf_counter()-started-cache_seconds:.2f}s')
     config = dict(hidden=args.hidden, lr=args.lr, batchSize=args.batch_size, seed=seed,
-                  patience=args.patience, classes=classes, threshold=0.5, architecture="LSTM-mean",
+                  patience=args.patience, classes=classes, threshold=0.5, architecture=f"{architecture}-mean",
                   sampleRate=SAMPLE_RATE, frame=FRAME, hop=HOP, bands=BANDS,
                   featureCodeHash=hashlib.sha256((ROOT / "src/audioFeatures.py").read_bytes()).hexdigest(),
                   splitHashes=[hashlib.sha256("\n".join(ds.keys).encode()).hexdigest()
                                for ds in (train, validation)])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = InstrumentLstm(args.hidden, len(classes)).to(device)
+    model_type = InstrumentRnn if architecture == "RNN" else InstrumentLstm
+    model = model_type(args.hidden, len(classes)).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     history, best_score, stale = [], -1.0, 0
     if args.resume:

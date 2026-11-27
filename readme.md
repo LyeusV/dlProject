@@ -2,7 +2,7 @@
 
 Derin Öğrenmeye Giriş ders projesi. Amaç, 10 saniyelik bir müzik kesitinde duyulan enstrümanları ve vokali tahmin etmek. Bir kesitte birden fazla sınıf bulunabilir. OpenMIC-2018 her kesitte yalnızca bazı sınıfları etiketlediği için kayıp ve doğrulama metrikleri sadece bilinen cevapları kullanır.
 
-Çalışan model bir LSTM’dir. Her zaman adımında 64 Mel bandını okur ve kesitin tamamı için 20 skor üretir. Basit RNN ile karşılaştırma sonraki deneydir. Model ve eşik seçimi boyunca resmî test kümesi ayrılmıştır.
+Çalışan model bir LSTM’dir. Her zaman adımında 64 Mel bandını okur ve kesitin tamamı için 20 skor üretir. Standart RNN aynı eğitim ve doğrulama döngüsünü kullanır. Model ve eşik seçimi boyunca resmî test kümesi ayrılmıştır.
 
 ## Ortam ve veri hazırlığı
 
@@ -13,7 +13,7 @@ Aşağıdaki komutları proje kökünde PowerShell ile çalıştır. Mevcut kuru
 .\.venv\Scripts\python.exe .\src\prepareFeatures.py
 ```
 
-İlk komut eğitim ve doğrulama listelerini oluşturur. İkincisi 12.006 eğitim ve 2.906 doğrulama kesitini mono, 22.050 Hz sese dönüştürüp 498 × 64 log-Mel tablolarını `dataset/logMelCache/` içine yazar. İlk hazırlık bu bilgisayarda yaklaşık 6 dakika ve 1,90 GB disk alanı aldı. Aynı komut tekrar çalıştığında geçerli tabloları kullanır. LSTM, ilerideki RNN ve farklı öğrenme hızı denemeleri aynı tabloları paylaşabilir.
+İlk komut eğitim ve doğrulama listelerini oluşturur. İkincisi 12.006 eğitim ve 2.906 doğrulama kesitini mono, 22.050 Hz sese dönüştürüp 498 × 64 log-Mel tablolarını `dataset/logMelCache/` içine yazar. İlk hazırlık bu bilgisayarda yaklaşık 6 dakika ve 1,90 GB disk alanı aldı. Aynı komut tekrar çalıştığında geçerli tabloları kullanır. LSTM, standart RNN ve farklı öğrenme hızı denemeleri aynı tabloları paylaşabilir.
 
 ## Eğitim komutları
 
@@ -51,3 +51,19 @@ Varsayılan batch boyutu 16, gizli durum boyutu 64, Adam öğrenme hızı 0,001 
 | Doğrulama macro F1 | Sınıf başına F1 skorlarının ortalaması. Mevcut eğitim kodu doğrulamada en az bir bilinen pozitif örneği olan sınıfları kullanır. |
 
 Deney sonuçları ve hız ölçümleri [geliştirme planında](docs/plans.md), ses dönüşümünün görsel örneği [özellik denetiminde](docs/featureAudit.md), ders teslimlerinin kapsamı [yönergede](docs/courseRequirements.md) bulunur.
+
+## Standart RNN karşılaştırması
+
+Tek katmanlı tanh RNN, LSTM referansıyla aynı gizli boyutu (64), zaman ortalamasını, batch boyutunu (16), Adam öğrenme hızını (0,001) ve tohumu (42) kullanır. Hazır log-Mel tablolarıyla ilk tam koşuyu başlatmak için:
+
+```powershell
+.\.venv\Scripts\python.exe .\src\trainRnn.py --run openMicRnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10
+```
+
+Kesintiden sonra son tamamlanan epoch kaydını yüklemek için:
+
+```powershell
+.\.venv\Scripts\python.exe .\src\trainRnn.py --run openMicRnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10 --resume
+```
+
+En yüksek doğrulama macro F1 skorunu ve o epoch’u LSTM referansıyla karşılaştıracağız (47. epoch, 0,6409). RNN ağırlıkları models/openMicRnnFull01Best.pt ve models/openMicRnnFull01Latest.pt dosyalarına yazılır.

@@ -107,3 +107,14 @@ openMicLstmFull01 sabır 2 ile üçüncü epoch’ta durdu. En iyi doğrulama ma
 ### Tam LSTM, sabır 10
 
 openMicLstmFull03, 12.006 eğitim ve 2.906 doğrulama kesiti, sabit Adam öğrenme hızı 0,001, gizli boyut 64, batch 16, tohum 42, üst sınır 100 epoch. Kaynaklar Best ve Latest checkpoint geçmişleridir. En düşük doğrulama kaybı epoch 26’da 0,4880 (macro F1 0,6303), en yüksek doğrulama macro F1 ise epoch 47’de 0,6409 (doğrulama kaybı 0,5298) oldu. Sonraki on epoch’ta F1 rekoru aşılmayınca eğitim epoch 57’de durdu. Epoch süreleri toplamı 244,9 saniye. Model seçimi için önceden belirlenen ölçüte göre RNN karşılaştırmasında epoch 47 kullanılacak. Geç turlarda eğitim kaybı düşerken doğrulama kaybının yükselmesi aşırı öğrenme belirtisidir.
+
+### Standart RNN ve LSTM doğrulama karşılaştırması
+
+Kaynaklar openMicRnnFull01 ve openMicLstmFull03 koşularının yerel Best ve Latest checkpoint kayıtlarıdır. Kaydedilmiş ayarlarda yalnızca mimari alanı farklıdır. Her iki modelde tohum 42, gizli boyut 64, Adam öğrenme hızı 0,001, batch boyutu 16 ve sabır 10 kullanıldı. Bilinen etiketlerde 0,5 eşiğiyle en yüksek doğrulama macro F1 elde edilen epoch seçildi.
+
+| Model | Parametre | Seçilen epoch | Doğrulama macro F1 | Seçilen epoch’ta doğrulama kaybı | Tamamlanan epoch | Toplam epoch süresi |
+|---|---:|---:|---:|---:|---:|---:|
+| Standart RNN | 9.620 | 14 | 0,6078 | 0,5170 | 24 | 92,1 sn |
+| LSTM | 34.580 | 47 | 0,6409 | 0,5298 | 57 | 244,9 sn |
+
+LSTM doğrulama macro F1 ölçütünde 0,0331 önde. RNN’de 15–24. epoch’lar 14. epoch’un skorunu aşmadı. Sonuçlar tek tohum ve ortak gizli boyutla yapılan karşılaştırmaya aittir. Resmî test değerlendirmesi eşik seçiminden sonra yapılacak.
