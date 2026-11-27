@@ -1,79 +1,79 @@
 ﻿# Müzik kesitlerinde enstrüman ve vokal tanıma
 
-Derin Öğrenmeye Giriş ders projesi. Amaç, 10 saniyelik bir müzik kesitinde duyulan enstrümanları ve vokali tahmin etmek. Bir kesitte birden fazla sınıf bulunabilir. OpenMIC-2018 her kesitte yalnızca bazı sınıfları etiketlediği için kayıp ve doğrulama metrikleri sadece bilinen cevapları kullanır.
+Derin Öğrenmeye Giriş ders projesi. Amaç, bir müzik kaydında **gitar (`guitar`), piyano (`piano`), keman (`violin`) ve vokal (`voice`)** varlığını ve tahmin olasılıklarını çok etiketli (multi-label) olarak tespit etmektir. Bir kesitte birden fazla kaynak aynı anda bulunabilir. OpenMIC-2018 her kesitte yalnızca bazı sınıfları etiketlediği için eğitim kaybı ve değerlendirme metrikleri sadece bilinen etiketleri (`Y_mask`) kullanır.
 
-Çalışan model bir LSTM’dir. Her zaman adımında 64 Mel bandını okur ve kesitin tamamı için 20 skor üretir. Standart RNN aynı eğitim ve doğrulama döngüsünü kullanır. Model ve eşik seçimi boyunca resmî test kümesi ayrılmıştır.
+Projede ortak 498 × 64 log-Mel temsili üzerinde sıfırdan eğitilen üç mimari karşılaştırılır:
+- **Standart RNN (`InstrumentRnn`):** Çift yönlü 2 katmanlı tanh RNN + Attention/Mean/Max zaman havuzlaması.
+- **LSTM (`InstrumentLstm`):** Çift yönlü 2 katmanlı LSTM + Attention/Mean/Max zaman havuzlaması.
+- **2D CNN (`InstrumentCnn`):** BatchNorm ve Dropout destekli 6 evrişim katmanlı 2D CNN + Mean/Max zaman havuzlaması.
+
+Her üç model de eğitim kümesinden hesaplanan Mel bandı standardizasyonunu `(x - mean) / std`, OpenMIC pozitif seçim yanlılığını dengeleyen `pos_weight = N_neg / N_pos` ağırlıklı kaybını ve SpecAugment zaman/frekans maskelemesini ortak kullanır.
 
 ## Ortam ve veri hazırlığı
 
-Aşağıdaki komutları proje kökünde PowerShell ile çalıştır. Mevcut kurulum Python 3.12, NumPy, SciPy, SoundFile ve CUDA destekli PyTorch kullanır. Örnek spektrogram raporu için Matplotlib gerekir. OpenMIC arşivinin açılmış içeriği `dataset/openmic-2018/` altında bulunmalıdır. Veri kaynağı ve denetimler [veri raporunda](docs/datasetAudit.md) yer alır.
+Aşağıdaki komutları proje kökünde PowerShell ile çalıştır. Kurulum Python 3.12, NumPy, SciPy, SoundFile, Matplotlib ve CUDA destekli PyTorch kullanır. OpenMIC arşivinin açılmış içeriği `dataset/openmic-2018/` altında bulunmalıdır ([veri raporu](docs/datasetAudit.md) · [ses bütünlüğü](docs/audioIntegrity.md)).
 
 ```powershell
 .\.venv\Scripts\python.exe .\src\prepareSplits.py
 .\.venv\Scripts\python.exe .\src\prepareFeatures.py
+.\.venv\Scripts\python.exe .\src\inspectFeatures.py
 ```
 
-İlk komut eğitim ve doğrulama listelerini oluşturur. İkincisi 12.006 eğitim ve 2.906 doğrulama kesitini mono, 22.050 Hz sese dönüştürüp 498 × 64 log-Mel tablolarını `dataset/logMelCache/` içine yazar. İlk hazırlık bu bilgisayarda yaklaşık 6 dakika ve 1,90 GB disk alanı aldı. Aynı komut tekrar çalıştığında geçerli tabloları kullanır. LSTM, standart RNN ve farklı öğrenme hızı denemeleri aynı tabloları paylaşabilir.
+1. `prepareSplits.py` sanatçı ayrıklığını koruyarak eğitim (12.006 kesit) ve doğrulama (2.906 kesit) listelerini üretir.
+2. `prepareFeatures.py` eğitim ve doğrulama kesitlerini mono, 22.050 Hz sese dönüştürüp 498 × 64 log-Mel tablolarını `dataset/logMelCache/` içine yazar.
+3. `inspectFeatures.py` dört odak sınıfın (`guitar`, `piano`, `violin`, `voice`) bölüm dağılımlarını ve örnek spektrogramını [özellik raporuna](docs/featureAudit.md) kaydeder.
 
 ## Eğitim komutları
 
-**Yeni bir kısa deneme** için aşağıdaki komut 512 eğitim ve 256 doğrulama kesitinde en fazla üç epoch çalıştırır. Her yeni deney için kullanılmamış bir koşu adı seç.
+Dört odak sınıfından en az birinin etiketi bilinen 3.604 eğitim ve 863 doğrulama kesiti üzerinde üç modeli sıfırdan eğitmek için:
 
 ```powershell
-.\.venv\Scripts\python.exe .\src\trainLstm.py --run openMicLstmPilot02 --epochs 3
+.\.venv\Scripts\python.exe .\src\trainRnn.py --run openMicRnn4c --epochs 35 --patience 10
+.\.venv\Scripts\python.exe .\src\trainLstm.py --run openMicLstm4c --epochs 35 --patience 10
+.\.venv\Scripts\python.exe .\src\trainCnn.py --run openMicCnn4c --epochs 35 --patience 10
 ```
 
-**Yeni bir tam veri koşusu** için her iki kesit sınırını da sıfır ver. Bu örnek yeni ağırlıklarla başlar.
-
-```powershell
-.\.venv\Scripts\python.exe .\src\trainLstm.py --run openMicLstmFull02 --train-limit 0 --validation-limit 0 --epochs 1
-```
-
-**Mevcut koşuya devam etmek** için aynı koşu adını, veri sınırlarını ve deney ayarlarını koru. Aşağıdaki örnek, iki epoch tamamlamış `openMicLstmFull01` koşusunu üçüncü epoch’a götürür. `--epochs` toplam hedeftir. Epoch ortasında kesilirse son tamamlanan epoch’un kaydından devam edilir.
-
-```powershell
-.\.venv\Scripts\python.exe .\src\trainLstm.py --run openMicLstmFull01 --train-limit 0 --validation-limit 0 --resume --epochs 3
-```
-
-Varsayılan batch boyutu 16, gizli durum boyutu 64, Adam öğrenme hızı 0,001 ve erken durdurma sabrı 2 epoch’tur. Doğrulama macro F1 skoru iki epoch boyunca iyileşmezse eğitim durur. Hiperparametre karşılaştırması yaparken her değişiklik için yeni bir koşu adı kullan. Seçeneklerin tamamını görmek için:
+Kesintiden sonra aynı koşuya kaldığı epoch'tan devam etmek için komuta `--resume` eklenir. Tüm parametreleri görmek için:
 
 ```powershell
 .\.venv\Scripts\python.exe .\src\trainLstm.py --help
 ```
 
-## Çıktıları okuma
-
 | Çıktı | Anlamı |
 |---|---|
-| `models/<koşuAdı>Latest.pt` | Son tamamlanan epoch. Devam ederken model, optimizer ve deney geçmişi buradan yüklenir. |
+| `models/<koşuAdı>Latest.pt` | Son tamamlanan epoch (model, optimizer, normalizasyon istatistikleri ve geçmiş). |
 | `models/<koşuAdı>Best.pt` | Doğrulama macro F1 skorunun en yüksek olduğu epoch. |
-| Terminaldeki süreler | Başlangıçta tablo kontrolü ve etiket yükleme, her epoch sonunda eğitim ve doğrulama süreleri gösterilir. |
-| Doğrulama macro F1 | Sınıf başına F1 skorlarının ortalaması. Mevcut eğitim kodu doğrulamada en az bir bilinen pozitif örneği olan sınıfları kullanır. |
 
-Deney sonuçları ve hız ölçümleri [geliştirme planında](docs/plans.md), ses dönüşümünün görsel örneği [özellik denetiminde](docs/featureAudit.md), ders teslimlerinin kapsamı [yönergede](docs/courseRequirements.md) bulunur.
-
-## Standart RNN karşılaştırması
-
-Tek katmanlı tanh RNN, LSTM referansıyla aynı gizli boyutu (64), zaman ortalamasını, batch boyutunu (16), Adam öğrenme hızını (0,001) ve tohumu (42) kullanır. Hazır log-Mel tablolarıyla ilk tam koşuyu başlatmak için:
+## Eşik seçimi ve resmî test değerlendirmesi
 
 ```powershell
-.\.venv\Scripts\python.exe .\src\trainRnn.py --run openMicRnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10
+.\.venv\Scripts\python.exe .\src\evaluateModels.py select
+.\.venv\Scripts\python.exe .\src\evaluateModels.py test
 ```
 
-Kesintiden sonra son tamamlanan epoch kaydını yüklemek için:
+- `select` komutu üç modelin en iyi ağırlıklarını doğrulama kümesinde çalıştırır, her sınıf için F1 ve özgüllük (Specificity) dengesini en yükseğe çıkaran karar eşiğini seçer, [validationThresholds.json](docs/validationThresholds.json) ve [doğrulama karşılaştırma raporunu](docs/modelValidation.md) üretir.
+- `test` komutu seçilen eşikleri dondurarak resmî OpenMIC test kümesinde (1.595 kesit, 1.856 bilinen hedef etiket) değerlendirir; [resmî test sonuçlarını](docs/testResults.md) ve sınıf bazında ROC eğrileri ile 2 × 2 karışıklık matrislerini içeren [testFigures.pdf](docs/testFigures.pdf) dosyasını oluşturur.
+
+### Resmî test özet sonuçları
+
+| Model | Macro F1 | Micro F1 | mAP | Ortalama AUC | Accuracy | Ortalama Özgüllük (TNR) |
+|---|---:|---:|---:|---:|---:|---:|
+| **RNN** (`openMicRnn4c`) | 0.8706 | 0.8729 | 0.9306 | 0.8987 | 0.8362 | 0.7766 |
+| **LSTM** (`openMicLstm4c`) | 0.8772 | 0.8807 | 0.9278 | 0.9004 | 0.8427 | 0.7520 |
+| **2D CNN** (`openMicCnn4c`) | **0.9133** | **0.9108** | **0.9671** | **0.9489** | **0.8847** | **0.8372** |
+
+Ayrıca sabit log-Mel özetleri ile önceden eğitilmiş VGGish gömmelerinin dört hedef sınıf üzerindeki doğrusal karşılaştırması için:
 
 ```powershell
-.\.venv\Scripts\python.exe .\src\trainRnn.py --run openMicRnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10 --resume
+.\.venv\Scripts\python.exe .\src\compareRepresentations.py
 ```
 
-En yüksek doğrulama macro F1 skorunu ve o epoch’u LSTM referansıyla karşılaştıracağız (47. epoch, 0,6409). RNN ağırlıkları models/openMicRnnFull01Best.pt ve models/openMicRnnFull01Latest.pt dosyalarına yazılır.
+Sonuçlar [temsil karşılaştırma raporuna](docs/representationResults.md) yazılır.
 
-## 2D CNN karşılaştırması
+## Tekil ses kaydı / şarkı tahmini (`predictAudio.py`)
 
-CNN aynı 498 × 64 log-Mel tablosunda zaman ve frekans komşuluklarını birlikte işler. İlk tam veri koşusu:
+Herhangi bir MP3, WAV veya OGG kaydını 10 saniyelik pencerelere bölerek dört hedef sınıf için olasılık ve var/yok tahmini almak için:
 
 ```powershell
-.\.venv\Scripts\python.exe .\src\trainCnn.py --run openMicCnnFull01 --train-limit 0 --validation-limit 0 --epochs 100 --patience 10
+.\.venv\Scripts\python.exe .\src\predictAudio.py dataset\openmic-2018\audio\001\001383_134400.ogg --model CNN
 ```
-
-Kesintiden sonra aynı komuta `--resume` eklenir. Modelleri aynı 0,5 eşiğinde en yüksek doğrulama macro F1 ile karşılaştırıyoruz.

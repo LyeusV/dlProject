@@ -1,37 +1,34 @@
-# Ses girdisi ve etiket kontrolü
+# Odak sınıflar için ses girdisi ve etiket kontrolü
 
-Kaynaklar OpenMIC-2018 v1.0.0 ses dosyaları, NPZ, sınıf haritası ve yerel bölüm listeleridir. Tabloda sayım birimi kesit-sınıf çiftidir. Maskesi açık hücrelerde 0,5 ve üzeri skor pozitif sayıldı.
+Projenin odaklandığı dört hedef kaynak: **gitar (`guitar`), piyano (`piano`), keman (`violin`) ve vokal (`voice`)**. Kaynaklar OpenMIC-2018 v1.0.0 ses dosyaları, NPZ etiket matrisi, sınıf haritası ve yerel bölüm listeleridir. Maskesi açık hücrelerde 0,5 ve üzeri uzlaşma skoru ikili değerlendirmede pozitif sayıldı.
 
-| Sınıf | Eğitim var | Eğitim yok | Eğitim bilinmeyen | Doğrulama var | Doğrulama yok | Doğrulama bilinmeyen |
-|---|---:|---:|---:|---:|---:|---:|
-| accordion | 307 | 932 | 10767 | 67 | 227 | 2612 |
-| banjo | 474 | 929 | 10603 | 118 | 219 | 2569 |
-| bass | 319 | 828 | 10859 | 96 | 182 | 2628 |
-| cello | 511 | 695 | 10800 | 87 | 171 | 2648 |
-| clarinet | 337 | 1113 | 10556 | 59 | 235 | 2612 |
-| cymbals | 646 | 393 | 10967 | 168 | 92 | 2646 |
-| drums | 666 | 415 | 10925 | 162 | 80 | 2664 |
-| flute | 388 | 813 | 10805 | 83 | 237 | 2586 |
-| guitar | 647 | 293 | 11066 | 205 | 69 | 2632 |
-| mallet_percussion | 422 | 642 | 10942 | 100 | 159 | 2647 |
-| mandolin | 508 | 944 | 10554 | 144 | 241 | 2521 |
-| organ | 418 | 774 | 10814 | 64 | 203 | 2639 |
-| piano | 750 | 337 | 10919 | 135 | 83 | 2688 |
-| saxophone | 680 | 731 | 10595 | 150 | 175 | 2581 |
-| synthesizer | 683 | 324 | 10999 | 140 | 75 | 2691 |
-| trombone | 512 | 1101 | 10393 | 122 | 304 | 2480 |
-| trumpet | 664 | 1047 | 10295 | 163 | 256 | 2487 |
-| ukulele | 445 | 1041 | 10520 | 111 | 238 | 2557 |
-| violin | 634 | 498 | 10874 | 145 | 124 | 2637 |
-| voice | 611 | 346 | 11049 | 153 | 80 | 2673 |
-| **Toplam** | 10622 | 14196 | 215302 | 2472 | 3450 | 52198 |
+## Bölüm bazında hedef sınıf kapsama özeti
+
+| Bölüm | Toplam kesit | En az 1 hedefi bilinen kesit | Bilinen hedef hücre sayısı |
+|---|---:|---:|---:|
+| Eğitim | 12006 | 3604 | 4116 |
+| Doğrulama | 2906 | 863 | 994 |
+| Resmî test | 5085 | 1595 | 1856 |
+| **Toplam** | 19997 | 6062 | 6966 |
+
+## Sınıf bazında etiket dağılımı
+
+| Sınıf | Eğitim var | Eğitim yok | Eğitim bilinmeyen | Doğrulama var | Doğrulama yok | Doğrulama bilinmeyen | Test var | Test yok | Test bilinmeyen |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| guitar | 647 | 293 | 11066 | 205 | 69 | 2632 | 286 | 150 | 4649 |
+| piano | 750 | 337 | 10919 | 135 | 83 | 2688 | 285 | 130 | 4670 |
+| violin | 634 | 498 | 10874 | 145 | 124 | 2637 | 394 | 237 | 4454 |
+| voice | 611 | 346 | 11049 | 153 | 80 | 2673 | 224 | 150 | 4711 |
+| **Toplam** | 2642 | 1474 | 43908 | 638 | 356 | 10630 | 1189 | 667 | 18484 |
+
+## Pozitif seçim yanlılığı ve dengeli kayıp kararı
+
+OpenMIC-2018'de bilinen etiketler arasında pozitif oranı gitar için %68,8, piyano için %69,0, vokal için %63,8 ve keman için %56,0'dır. Ağırlıksız ikili çapraz entropi kullanıldığında modeller belirsiz kesitlerde pozitif sınıfa yönelmekte ve yüksek yanlış pozitif üretmektedir. Bu nedenle eğitimde her sınıf için bilinen negatif/pozitif oranından hesaplanan `pos_weight = N_neg / N_pos` ağırlığı ve eğitim kümesi üzerinden hesaplanan Mel bandı standardizasyonu `(x - mean) / std` kullanılır.
 
 ## Ortak ses dönüşümü
 
-Kanalların ortalaması alınarak mono sinyal üretildi. Polifaz filtreyle 22050 Hz örnekleme hızına dönüştürüldü. 1024 örnekli periyodik Hann penceresi ve 441 örnekli adım (20 ms) kullanıldı. Doldurma yapılmadan güç spektrumu 0–11.025 Hz arası 64 üçgen HTK Mel filtresinde toplandı. 10 × log10 dönüşümünden önce güç için 1e-10 alt sınırı uygulandı. Her zaman adımı 64 değer içerir. Bu ayarlar iki mimarinin aynı girdiyi kullanması için başlangıç seçimi olarak belirlendi.
+Kanalların ortalaması alınarak mono sinyal üretildi. Polifaz filtreyle 22050 Hz örnekleme hızına dönüştürüldü. 1024 örnekli periyodik Hann penceresi ve 441 örnekli adım (20 ms) kullanıldı. Doldurma yapılmadan güç spektrumu 0–11.025 Hz arası 64 üçgen HTK Mel filtresinde toplandı. 10 × log10 dönüşümünden önce güç için 1e-10 alt sınırı uygulandı. Her 10 saniyelik kesit 498 × 64 boyutunda tablo üretir.
 
 ![Gitar etiketli eğitim kesitinin log-Mel spektrogramı](logMelExample.png)
 
-Açık renk ilgili zaman ve frekans bandındaki daha yüksek gücü gösterir. Etiketler kesitin tamamına aittir. Grafikteki her bölgeyi belirli bir enstrümana atayamayız.
-
-Kontrol edilen üç eğitim kesiti: 001383_134400, 000046_3840, 000139_119040. Üçünde de çıktı 498 × 64 ve tüm değerler sonludur. Görseldeki kesitin NPZ hedefleri ve maskesi toplu CSV incelemesiyle uyuştu. Yeniden üretmek için bölüm listelerini hazırladıktan sonra proje Python ortamında `python src/inspectFeatures.py` çalıştırılır. Gerekli paketler NumPy, SciPy, SoundFile ve Matplotlib’dir.
+Kontrol edilen üç eğitim kesiti: 001383_134400, 000046_3840, 000139_119040. Yeniden üretmek için proje Python ortamında `python src/inspectFeatures.py` çalıştırılır.

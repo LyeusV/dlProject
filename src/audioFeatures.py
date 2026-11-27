@@ -11,6 +11,7 @@ SAMPLE_RATE = 22050
 FRAME = 1024
 HOP = 441
 BANDS = 64
+TARGET_CLASSES = ("guitar", "piano", "violin", "voice")
 
 
 @lru_cache
