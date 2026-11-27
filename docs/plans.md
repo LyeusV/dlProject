@@ -1,4 +1,4 @@
-# Geliştirme planı
+﻿# Geliştirme planı
 
 **Ders teslimi** bir müzik kaydında duyulan enstrümanları ve vokali tahmin eden çok etiketli bir sistemdir. İlk aşamada klasör iskeleti kurulur. Eğitim kodu ve deneyler yarın başlar. Kapak bilgileri, bölüm sırası ve zorunlu diyagramlar [ders yönergesinde](courseRequirements.md) izlenir.
 
@@ -36,7 +36,7 @@ Gece bütçesi için i7-12700H ve RTX 3070 Laptop üzerinde önce basit RNN ve L
 | Resmî test | 5.085 | %25,425 | 1.709 |
 | Deney dışı | 3 | %0,015 | 1 |
 
-Sıradaki adım ortak log-Mel dönüşümünü kurmak ve eğitim kesitlerinde spektrogram, sınıf sırası ve etiket maskesi eşleşmesini kontrol etmektir.
+Ortak log-Mel dönüşümü üç eğitim kesitinde doğrulandı. Eğitim ve doğrulama için sınıf sayımları [ses girdisi ve etiket kontrolünde](featureAudit.md) yer alıyor. Sıradaki adım maskeli kayıpla kısa bir LSTM eğitim denemesidir.
 
 ## Veri temizliğinden sonra model deneyleri
 
