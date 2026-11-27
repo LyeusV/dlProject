@@ -43,3 +43,16 @@ Ortak log-Mel dönüşümü üç eğitim kesitinde doğrulandı. Eğitim ve doğ
 Önce eğitim ve doğrulamada sınıf başına pozitif, negatif ve bilinmeyen sayıları kontrol et. Bir eğitim kesitinde ses, hedef ve maske eşleşmesini göster. Ardından ortak log-Mel dönüşümüyle önce LSTM kur. Her sınıf için ayrı bir çıktı üret. Kısa denemede öğrenme hızı, gizli durum boyutu ve batch boyutunu kaydet. Ayarları doğrulama macro F1 ile seç. Basit RNN için aynı bölümleri, ön işlemeyi, maskeyi ve karşılaştırılabilir ayar arama bütçesini kullan.
 
 Uzun eğitim öncesi doğrulama macro F1 belirlenen sayıda epoch boyunca iyileşmezse eğitimi durduracak early stopping uygula. Her epoch sonunda devam etmek için son durumu, skor yükseldiğinde değerlendirme için en iyi durumu kaydet. Örnek dosyalar `models/openMicLstmRun01Latest.pt` ve `models/openMicLstmRun01Best.pt`. Son durum model ve optimizer ağırlıklarını, epoch, deney ayarları, en iyi skor ve erken durdurma sayacını içersin. Kısa denemede kayıttan eğitime devam etmeyi doğrula.
+
+## İlk LSTM denemesi
+
+Kısa deneme için 42 tohumuyla eğitim listesinden 512, doğrulama listesinden 256 kesit seçildi. Bu alt kümelerde sırasıyla 1.032 ve 518 bilinen etiket var. Doğrulamada her sınıf için 4 ile 23 arasında pozitif örnek bulunuyor. Pilotun amacı veri akışını, kaydı ve süreyi ölçmek. Tam model karşılaştırması için tüm bölümler kullanılacak.
+
+Tek katmanlı LSTM, 498 zaman adımının her birinde 64 Mel bandını alır. 64 boyutlu gizli çıktılar zaman boyunca ortalanır ve doğrusal katman 20 sınıf için birer skor üretir. İlk ayarlar Adam, öğrenme hızı 0,001 ve batch boyutu 16 olarak seçildi. İkili çapraz entropi yalnızca bilinen hedefler üzerinden ortalanır. Doğrulamada 0,5 olasılık eşiğiyle her pozitif desteği olan sınıfın F1 değeri hesaplanır ve sınıfların aritmetik ortalaması alınır. Nihai eşikler tam doğrulama kümesinde ayrıca seçilecektir.
+
+Proje kökünde PowerShell komutu:
+```powershell
+.\.venv\Scripts\python.exe .\src\trainLstm.py
+```
+
+Varsayılan üst sınır 3 epoch. Doğrulama macro F1 artmadan 2 epoch geçerse eğitim durur. Her tamamlanan epoch sonunda kayıp, süre, macro F1, model, optimizer ve durdurma sayacı Latest.pt dosyasına yazılır. Skor iyileşince Best.pt de yazılır. Kesinti sonrası aynı komuta `--resume` eklenir. Tamamlanmamış epoch baştan çalışır. Ayrı deney için örneğin `--run openMicLstmPilot02` kullanılabilir. Eğitim ve doğrulama sınırları 0 seçilirse ilgili listenin tamamı kullanılır.
