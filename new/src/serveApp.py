@@ -2,10 +2,13 @@
 import argparse
 import json
 import threading
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from predictAudio import analyze_audio, get_models
+from predictAudio import analyze_experiments, get_models
 from trainModels import EXPERIMENT
 
 WEB = EXPERIMENT / "web"
@@ -17,6 +20,25 @@ ASSETS = {
 }
 MAX_UPLOAD = 100 * 1024 * 1024
 INFERENCE = threading.Lock()
+HISTORY = EXPERIMENT / "docs/uploadHistory.json"
+
+
+def save_history(experiments):
+    """Append under INFERENCE and replace the history atomically."""
+    entries = json.loads(HISTORY.read_text(encoding="utf8")) if HISTORY.exists() else []
+    if not isinstance(entries, list):
+        raise ValueError("Upload history must contain a JSON array.")
+    entry = next(iter(experiments.values()))
+    entries.append(dict(timestamp=datetime.now(timezone.utc).isoformat(),
+                        file=entry["file"], durationSeconds=entry["durationSeconds"],
+                        windowsAnalyzed=entry["windowsAnalyzed"], experiments=experiments))
+    with NamedTemporaryFile(dir=HISTORY.parent, delete=False) as staging:
+        path = Path(staging.name)
+    try:
+        path.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+        path.replace(HISTORY)
+    finally:
+        path.unlink(missing_ok=True)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -46,9 +68,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         try:
-            width = int(parse_qs(route.query).get("width", ["20"])[0])
-            if width not in (4, 20):
-                raise ValueError("Select 4 or 20 output classes.")
+            width = parse_qs(route.query).get("width", ["20"])[0]
+            if width not in ("4", "20", "both"):
+                raise ValueError("Select 4, 20, or both output groups.")
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= MAX_UPLOAD:
                 raise ValueError("Choose an audio file up to 100 MB.")
@@ -57,10 +79,17 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("The audio upload ended early.")
             name = unquote(self.headers.get("X-File-Name", "audio"))
             with INFERENCE:
-                result = analyze_audio(content, name, width)
+                widths = (4, 20) if width == "both" else (int(width),)
+                experiments = analyze_experiments(content, name, widths)
+                try:
+                    save_history(experiments)
+                except (OSError, ValueError) as error:
+                    self.json_reply(500, {"error": f"Could not save upload history: {error}"})
+                    return
         except (ValueError, RuntimeError, FileNotFoundError) as error:
             self.json_reply(400, {"error": str(error)})
             return
+        result = {"experiments": experiments} if width == "both" else experiments[width]
         self.json_reply(200, result)
 
 

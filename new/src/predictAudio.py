@@ -72,11 +72,19 @@ def extract_windows_from_mono(mono, window_sec=10.0, hop_sec=5.0):
 
 
 def analyze_audio(source, filename="audio.mp3", width=20):
-    models, thresholds_map, device = get_models(width)
+    return analyze_experiments(source, filename, (width,))[str(width)]
+
+
+def analyze_experiments(source, filename, widths):
     mono = decode_audio(source)
     windows_mel, window_ranges, duration = extract_windows_from_mono(mono)
     batch = torch.from_numpy(windows_mel)
+    return {str(width): predict_windows(filename, width, batch, window_ranges, duration)
+            for width in widths}
 
+
+def predict_windows(filename, width, batch, window_ranges, duration):
+    models, thresholds_map, device = get_models(width)
     predictions = {}
     timelines = {}
     with torch.inference_mode():
@@ -117,7 +125,7 @@ def analyze_audio(source, filename="audio.mp3", width=20):
         file=filename,
         classes=list(next(iter(models.values()))[1]),
         durationSeconds=round(duration, 2),
-        windowsAnalyzed=len(windows_mel),
+        windowsAnalyzed=len(batch),
         predictions=predictions,
         timelines=timelines,
     )

@@ -11,6 +11,7 @@ const el = id => document.getElementById(id);
 const player = el("player");
 const format = new Intl.NumberFormat("tr", { maximumFractionDigits: 1 });
 let data;
+let experiments;
 let audioUrl;
 let stopAt = Infinity;
 let stopTimer;
@@ -46,6 +47,32 @@ function renderSummary(target, classes) {
       scoreCell(row, prediction.percent, prediction.threshold, prediction.present);
     }
   }
+}
+
+function renderComparison() {
+  const headers = models.flatMap(model => [`${model} · 4 sınıf`, `${model} · 20 sınıf`]);
+  const body = table(el("comparison"), ["Enstrüman", ...headers]);
+  for (const name of focus) {
+    const row = body.insertRow();
+    cell(row, "th", labels[name]);
+    for (const model of models) {
+      for (const width of ["4", "20"]) {
+        const prediction = experiments[width].predictions[model][name];
+        scoreCell(row, prediction.percent, prediction.threshold, prediction.present);
+      }
+    }
+  }
+}
+
+function renderExperiment() {
+  if (!experiments) return;
+  data = experiments[el("width").value];
+  renderSummary("focus", focus);
+  const other = data.classes.filter(name => !focus.includes(name));
+  el("moreInstruments").hidden = el("instrumentGroups").hidden = other.length === 0;
+  if (other.length) renderSummary("other", other);
+  else el("group").value = "focus";
+  renderTimeline();
 }
 
 function renderTimeline() {
@@ -102,6 +129,7 @@ async function playRange(whole = false) {
 ["playing", "timeupdate", "pause", "ratechange"].forEach(event => player.addEventListener(event, watchRange));
 el("model").addEventListener("change", renderTimeline);
 el("group").addEventListener("change", renderTimeline);
+el("width").addEventListener("change", renderExperiment);
 el("range").addEventListener("submit", event => {
   event.preventDefault();
   playRange();
@@ -114,19 +142,20 @@ el("upload").addEventListener("submit", async event => {
   if (!file) return;
   const button = event.currentTarget.querySelector("button");
   const width = el("width");
-  const selectedWidth = width.value;
   button.disabled = true;
   width.disabled = true;
-  el("status").textContent = "Üç model kaydı analiz ediyor…";
+  el("status").textContent = "İki deney de kaydı analiz ediyor…";
   try {
-    const response = await fetch(`/api/predict?width=${selectedWidth}`, {
+    const response = await fetch("/api/predict?width=both", {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) },
       body: file,
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
-    data = result;
+    experiments = result.experiments;
+    renderExperiment();
+    renderComparison();
     player.pause();
     stopAt = Infinity;
     if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -136,13 +165,7 @@ el("upload").addEventListener("submit", async event => {
     el("end").value = data.durationSeconds;
     player.onloadedmetadata = () => { el("end").value = player.duration; };
     el("recording").textContent = data.file;
-    el("status").textContent = `${data.classes.length} sınıf · ${data.windowsAnalyzed} pencere · ${format.format(data.durationSeconds)} saniye`;
-    renderSummary("focus", focus);
-    const other = data.classes.filter(name => !focus.includes(name));
-    el("moreInstruments").hidden = el("instrumentGroups").hidden = other.length === 0;
-    if (other.length) renderSummary("other", other);
-    else el("group").value = "focus";
-    renderTimeline();
+    el("status").textContent = `${data.windowsAnalyzed} pencere · ${format.format(data.durationSeconds)} saniye`;
     el("results").hidden = false;
   } catch (error) {
     el("status").textContent = error.message;

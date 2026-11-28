@@ -18,7 +18,6 @@
       <label for="audioFile">Ses dosyası</label>
       <div class="controls">
         <input id="audioFile" type="file" accept=".mp3,.wav,.ogg,.flac,audio/*" required>
-        <label>Deney <select id="width"><option value="20">20 sınıf</option><option value="4">4 odak sınıf</option></select></label>
         <button>Analiz et</button>
       </div>
       <p id="status" role="status">MP3, WAV, OGG veya FLAC · En fazla 100 MB</p>
@@ -33,7 +32,10 @@
         <button type="button" id="whole">Tüm kaydı dinle</button>
       </form>
       <p id="playStatus" role="status"></p>
-      <h2>Kayıt özeti</h2>
+      <h2>Dört odak sınıfı karşılaştır</h2>
+      <div class="table" id="comparison"></div>
+      <h2>Deney ayrıntıları</h2>
+      <label>Deney <select id="width"><option value="20">20 sınıf</option><option value="4">4 odak sınıf</option></select></label>
       <div class="table" id="focus"></div>
       <details id="moreInstruments">
         <summary>Diğer 16 enstrüman</summary>

@@ -12,7 +12,9 @@ Proje kökünden PowerShell ile başlat.
 .\.venv\Scripts\python.exe .\new\src\serveApp.py
 ```
 
-Tarayıcıda [127.0.0.1:8002](http://127.0.0.1:8002/) adresini aç. MP3, WAV, OGG veya FLAC yükle ve **Deney** menüsünden 20 sınıfı veya 4 odak sınıfı seç. Aynı dosyayı diğer model grubuyla karşılaştırmak için menüyü değiştirip yeniden **Analiz et** düğmesine bas. Gitar, piyano, keman ve vokal her iki deneyde görünür. “Diğer 16 enstrüman” bölümü 20 sınıflı deneyde açılır. Zaman çizelgesinden bir pencere seçebilir, başlangıç ve bitişi elle girebilir veya tüm kaydı çalabilirsin. Özet skoru 10 saniyelik pencerelerin sınıf başına 75. yüzdeliğidir. Pencere adımı 5 saniyedir.
+Tarayıcıda [127.0.0.1:8002](http://127.0.0.1:8002/) adresini aç. MP3, WAV, OGG veya FLAC yüklediğinde iki deney de aynı kaydı analiz eder. İlk tabloda gitar, piyano, keman ve vokal sonuçlarını yan yana görebilirsin. **Deney** menüsü kayıt özetini ve zaman çizelgesini 4 odak ya da 20 sınıfa geçirir. “Diğer 16 enstrüman” bölümü 20 sınıflı deneyde açılır. Zaman çizelgesinden bir pencere seçebilir, başlangıç ve bitişi elle girebilir veya tüm kaydı çalabilirsin. Özet skoru 10 saniyelik pencerelerin sınıf başına 75. yüzdeliğidir. Pencere adımı 5 saniyedir.
+
+Her başarılı yükleme `new/docs/uploadHistory.json` dosyasına zaman damgası, dosya adı, süre, model kararları ve pencere sonuçlarıyla kaydedilir. Web'den yapılan yüklemede iki deney tek geçmiş girdisinde yer alır. Dosya yerel kalır ve Git tarafından izlenmez. Ses dosyası geçmişe yazılmaz.
 
 ## Deneyi tekrar üret
 
