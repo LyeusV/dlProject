@@ -63,8 +63,12 @@ class AppHandler(BaseHTTPRequestHandler):
         elif route == "/api/health":
             self.send_json(200, {"ok": True, "models": ["CNN", "LSTM", "RNN"]})
         elif route == "/api/sample":
-            with (DATASET / "preparedSplits" / "validation.csv").open(encoding="utf8") as manifest:
-                key = manifest.readline().strip()
+            try:
+                with (DATASET / "preparedSplits" / "validation.csv").open(encoding="utf8") as manifest:
+                    key = manifest.readline().strip()
+            except FileNotFoundError:
+                self.send_json(404, {"error": "Yerel doğrulama listesi bulunamadı. Kendi ses dosyanızı yükleyebilirsiniz."})
+                return
             path = DATASET / "openmic-2018" / "audio" / key[:3] / f"{key}.ogg"
             if path.is_file():
                 self.send_bytes(200, path.read_bytes(), "audio/ogg", path.name)
@@ -124,6 +128,7 @@ def main():
     parser.add_argument("--port", type=int, default=8001)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
+    HISTORY.parent.mkdir(exist_ok=True)
     try:
         with HISTORY.open("x", encoding="utf8") as history:
             history.write("[]\n")
