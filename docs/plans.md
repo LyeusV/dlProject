@@ -51,14 +51,22 @@ Dört odak sınıf için bölüm sayıları:
 
 ---
 
-## 2. Önceki 20 sınıflı temel denemede saptanan darboğazlar ve mimari iyileştirmeler
+## 2. 1. Aşama (20 sınıf, 19.997 kesit) temel denemede saptanan darboğazlar ve 2. aşamaya geçiş
 
-İlk aşamada 20 sınıfın tamamı üzerinde yapılan ham denemelerde üç kritik sorun saptandı:
+Dersin **en az 10.000 veri örneği** şartı doğrultusunda ilk aşamada OpenMIC-2018'in tamamı (**19.997 kesit**: 12.006 eğitim, 2.906 doğrulama, 5.085 resmî test) ve **20 sınıfın tamamı** üzerinde temel RNN, LSTM ve 2D CNN modelleri eğitilmiştir. Bu deneylerin tüm sayısal tabloları, hızlanma ölçümleri (`500,4 sn -> 14,7 sn`, 34 kat) ve sınıf bazında test sonuçları [1. aşama 20 sınıflı temel deney raporunda](baseline20Classes.md) ayrıntılı olarak korunmaktadır:
+
+| 1. Aşama Modeli (20 Sınıf) | Koşu | Parametre | En iyi epoch | Doğrulama kaybı | Doğrulama Macro F1 (@0,5) | Resmî Test Macro F1 | Resmî Test mAP |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Standart RNN** | `openMicRnnFull01` | 9.620 | 14 | 0,5170 | 0,6078 | 0,6735 | 0,6411 |
+| **LSTM** | `openMicLstmFull03` | 34.580 | 47 | 0,5298 | 0,6409 | 0,6796 | 0,6663 |
+| **2D CNN** | `openMicCnnFull01` | 28.436 | 9 | 0,4708 | 0,6822 | 0,7060 | 0,7137 |
+
+1. aşamada saptanan üç kritik sorun:
 1. **Giriş ölçekleme eksikliği:** Ham log-Mel değerleri `[-100, +49]` dB aralığında (standart sapma `~16,8`) olduğu için ağ girişinde standardizasyon yapılmadığında RNN/LSTM kapıları doyuma ulaşıyor ve doğrulama kaybı `0,47–0,53` bandında takılıyordu.
 2. **OpenMIC pozitif seçim yanlılığı:** Bilinen etiketlerde pozitif oranı gitar için `%68,8`, piyano için `%69,0`, vokal için `%63,8` ve keman için `%56,0` olduğundan ağırlıksız kayıp ve saf F1 eşik seçimi modelleri sürekli pozitif tahmin üretmeye zorluyor, eşikleri `0,14–0,21` seviyesine düşürerek yüksek yanlış pozitif (FP) üretiyordu.
 3. **Zaman ortalaması kaybı:** 498 zaman adımının yalnızca düz ortalamasını (`mean(dim=1)`) almak, kesitin kısa bir bölümünde duyulan enstrümanları bastırıyordu.
 
-**Uygulanan çözümler (`src/trainLstm.py`, `src/evaluateModels.py`):**
+**2. Aşamada uygulanan çözümler (`src/trainLstm.py`, `src/evaluateModels.py`):**
 - Eğitim kümesinden hesaplanan 64 Mel bandı ortalaması ve standart sapması model içine (`register_buffer`) kaydedilerek eğitim ve çıkarımda ortak `(x - mean) / std` standardizasyonu sağlandı.
 - Eğitim kaybında sınıf başına `pos_weight = N_neg / N_pos` (`guitar: 0,453`, `piano: 0,449`, `violin: 0,785`, `voice: 0,566`) ve yumuşak uzlaşma hedefleri (`Y_true`) kullanıldı.
 - RNN ve LSTM çift yönlü (bidirectional, 2 katman) yapıya ve **Attention + Mean + Max** birleşik zaman havuzlamasına geçirildi.

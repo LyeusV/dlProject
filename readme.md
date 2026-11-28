@@ -56,13 +56,15 @@ Kesintiden sonra aynı koşuya kaldığı epoch'tan devam etmek için komuta `--
 - `select` komutu üç modelin en iyi ağırlıklarını doğrulama kümesinde çalıştırır, her sınıf için F1 ve özgüllük (Specificity) dengesini en yükseğe çıkaran karar eşiğini seçer, [validationThresholds.json](docs/validationThresholds.json) ve [doğrulama karşılaştırma raporunu](docs/modelValidation.md) üretir.
 - `test` komutu seçilen eşikleri dondurarak resmî OpenMIC test kümesinde (1.595 kesit, 1.856 bilinen hedef etiket) değerlendirir; [resmî test sonuçlarını](docs/testResults.md) ve sınıf bazında ROC eğrileri ile 2 × 2 karışıklık matrislerini içeren [testFigures.pdf](docs/testFigures.pdf) dosyasını oluşturur.
 
-### Resmî test özet sonuçları
+### Resmî test özet sonuçları (1. Aşama 20 Sınıf vs. 2. Aşama 4 Odak Sınıf)
 
-| Model | Macro F1 | Micro F1 | mAP | Ortalama AUC | Accuracy | Ortalama Özgüllük (TNR) |
-|---|---:|---:|---:|---:|---:|---:|
-| **RNN** (`openMicRnn4c`) | 0.8706 | 0.8729 | 0.9306 | 0.8987 | 0.8362 | 0.7766 |
-| **LSTM** (`openMicLstm4c`) | 0.8772 | 0.8807 | 0.9278 | 0.9004 | 0.8427 | 0.7520 |
-| **2D CNN** (`openMicCnn4c`) | **0.9133** | **0.9108** | **0.9671** | **0.9489** | **0.8847** | **0.8372** |
+Dersin $\ge 10.000$ veri şartını sağlayan 19.997 kesitlik 20 sınıflı ilk aşama sonuçları ve kök neden analizi [1. aşama temel deney raporunda](docs/baseline20Classes.md), 4 odak sınıf için normalize edilmiş 2. aşama sonuçları ise [resmî test raporunda](docs/testResults.md) yer alır:
+
+| Model | 1. Aşama (20 Sınıf) Test Macro F1 | 2. Aşama (4 Odak Sınıf) Test Macro F1 | Micro F1 | mAP | Ortalama AUC | Accuracy | Ortalama Özgüllük (TNR) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **RNN** (`openMicRnn4c`) | 0.6735 | 0.8706 | 0.8729 | 0.9306 | 0.8987 | 0.8362 | 0.7766 |
+| **LSTM** (`openMicLstm4c`) | 0.6796 | 0.8772 | 0.8807 | 0.9278 | 0.9004 | 0.8427 | 0.7520 |
+| **2D CNN** (`openMicCnn4c`) | 0.7060 | **0.9133** | **0.9108** | **0.9671** | **0.9489** | **0.8847** | **0.8372** |
 
 Ayrıca sabit log-Mel özetleri ile önceden eğitilmiş VGGish gömmelerinin dört hedef sınıf üzerindeki doğrusal karşılaştırması için:
 
