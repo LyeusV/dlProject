@@ -17,6 +17,8 @@ import soundfile as sf
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT.parent / "dataset"
 HISTORY = ROOT / "docs" / "tempUploadHistory.json"
+SAMPLES = json.loads((ROOT / "docs/testSamples.json").read_text(encoding="utf8"))
+SAMPLE_KEYS = {item["key"] for item in SAMPLES}
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 PREDICT_LOCK = Lock()
 ASSETS = {
@@ -62,18 +64,18 @@ class AppHandler(BaseHTTPRequestHandler):
             self.send_bytes(200, (ROOT / "web" / name).read_bytes(), mime + "; charset=utf-8")
         elif route == "/api/health":
             self.send_json(200, {"ok": True, "models": ["CNN", "LSTM", "RNN"]})
-        elif route == "/api/sample":
-            try:
-                with (DATASET / "preparedSplits" / "validation.csv").open(encoding="utf8") as manifest:
-                    key = manifest.readline().strip()
-            except FileNotFoundError:
-                self.send_json(404, {"error": "Yerel doğrulama listesi bulunamadı. Kendi ses dosyanızı yükleyebilirsiniz."})
+        elif route == "/api/samples":
+            self.send_json(200, SAMPLES)
+        elif route.startswith("/api/sample/"):
+            key = route.removeprefix("/api/sample/")
+            if key not in SAMPLE_KEYS:
+                self.send_error(404)
                 return
             path = DATASET / "openmic-2018" / "audio" / key[:3] / f"{key}.ogg"
             if path.is_file():
                 self.send_bytes(200, path.read_bytes(), "audio/ogg", path.name)
             else:
-                self.send_json(404, {"error": "Doğrulama örneği bulunamadı."})
+                self.send_json(404, {"error": "Test kesiti yerel veri klasöründe bulunamadı."})
         else:
             self.send_error(404)
 

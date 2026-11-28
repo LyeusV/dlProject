@@ -114,7 +114,7 @@ def analyze_audio(source, filename="audio.mp3"):
                 }
                 for entry, row in zip(timeline, scores, strict=True):
                     entry[edition] = {
-                        label: round(float(score) * 100, 1)
+                        label: float(score) * 100
                         for label, score in zip(classes, row, strict=True)
                     }
             timelines[arch] = timeline

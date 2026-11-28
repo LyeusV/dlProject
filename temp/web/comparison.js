@@ -11,59 +11,115 @@ const labels = {
 };
 const format = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const pct = value => "%" + format.format(value);
-const time = value => format.format(value) + " sn";
-let analysis;
-let audioUrl;
-let busy = false;
-
-function resultCell(prediction, segmentScore) {
-  const cell = document.createElement("td");
-  const useHalf = el("threshold").value === "half";
-  const threshold = useHalf ? 50 : prediction.threshold;
-  const score = document.createElement("strong");
-  const note = document.createElement("small");
-  if (segmentScore === undefined) {
-    const present = useHalf ? prediction.presentAtHalf : prediction.present;
-    score.textContent = pct(prediction.percent) + (present ? " · Var" : " · Yok");
-    if (present) score.className = "present";
-  } else {
-    score.textContent = pct(segmentScore);
-  }
-  note.textContent = "Eşik " + pct(threshold);
-  cell.append(score, note);
-  return cell;
+const architectures = ["CNN", "LSTM", "RNN"];
+const editions = {historical:"Eski", current:"Güncel"};
+let analysis, audioUrl, busy = false, stopAt = null;
+const time = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+const interval = w => time(w.start) + " – " + time(w.end);
+function cell(row, tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  row.append(node);
+  return node;
 }
-
-function render() {
-  if (!analysis) return;
-  const arch = el("architecture").value;
-  const group = analysis.predictions[arch];
-  const segment = analysis.timelines[arch][Number(el("window").value)];
-  el("summary").textContent = segment
-    ? "Seçilen zaman aralığında her modelin verdiği varlık skoru."
-    : "Kayıt skoru, analiz edilen pencerelerdeki skorların 75. yüzdeliğidir.";
-  el("shared").replaceChildren();
-  el("other").replaceChildren();
-  const others = Object.keys(group.historical).filter(key => !shared.includes(key));
-  for (const key of [...shared, ...others]) {
-    const row = document.createElement("tr");
-    const name = document.createElement("th");
-    name.scope = "row";
-    name.textContent = labels[key] || key;
-    row.append(name, resultCell(group.historical[key], segment?.historical[key]));
-    if (shared.includes(key)) {
-      row.append(resultCell(group.current[key], segment?.current[key]));
-      el("shared").append(row);
-    } else {
-      el("other").append(row);
+function resultCell(row, arch, edition, key, index) {
+  const prediction = analysis.predictions[arch][edition][key];
+  const half = el("threshold").value === "half";
+  const threshold = half ? 50 : prediction.threshold;
+  const score = index < 0 ? prediction.percent : analysis.timelines[arch][index][edition][key];
+  const present = index < 0 ? (half ? prediction.presentAtHalf : prediction.present) : score >= threshold;
+  const td = cell(row, "td", pct(score));
+  td.title = "Karar eşiği " + pct(threshold);
+  if (present) td.className = "positive";
+  cell(td, "small", present ? "Var" : "Yok");
+}
+function selectWindow(index, play) {
+  const player = el("player");
+  const w = analysis.timelines.CNN[index];
+  el("window").value = String(index);
+  stopAt = null;
+  if (w) {
+    player.currentTime = w.start;
+    if (play) {
+      stopAt = w.end;
+      player.play().catch(() => { stopAt = null; });
     }
   }
+  render();
 }
-
-async function analyze(loadFile) {
+function paintChart(index) {
+  const chart = el("chart");
+  chart.replaceChildren();
+  const source = el("source").value;
+  for (const arch of architectures) {
+    const segments = analysis.timelines[arch];
+    for (const [edition, label] of Object.entries(editions)) {
+      const row = cell(chart, "div", "");
+      row.className = "track";
+      cell(row, "span", arch + " · " + label);
+      const canvas = cell(row, "canvas", "");
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth * devicePixelRatio));
+      canvas.height = 30;
+      const ctx = canvas.getContext("2d");
+      const scale = canvas.width / Math.max(analysis.durationSeconds, 0.1);
+      segments.forEach((w, i) => {
+        const end = Math.min(w.end, segments[i+1]?.start ?? w.end);
+        const score = w[edition][source];
+        const x = w.start * scale, width = Math.max(1,(end-w.start)*scale);
+        ctx.fillStyle = "hsl(" + (edition === "current" ? 162 : 38) + " 55% " + (13 + .62*score) + "%)";
+        ctx.fillRect(x,0,width,30);
+        if (i === index) { ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.strokeRect(x+1,1,Math.max(1,width-2),28); }
+      });
+      function hit(event) {
+        const seconds = event.offsetX / canvas.clientWidth * analysis.durationSeconds;
+        return segments.findLastIndex(w => seconds >= w.start && seconds < w.end);
+      }
+      canvas.onmousemove = event => {
+        const w = segments[hit(event)];
+        canvas.title = w ? interval(w) + " · " + labels[source] + " " + pct(w[edition][source]) : "Analiz penceresi yok";
+      };
+      canvas.onclick = event => { const i = hit(event); if (i >= 0) selectWindow(i, true); };
+      const threshold = el("threshold").value === "half" ? 50 : analysis.predictions[arch][edition][source].threshold;
+      const count = segments.filter(w => w[edition][source] >= threshold).length;
+      const metric = index < 0 ? count + "/" + segments.length : pct(segments[index][edition][source]);
+      cell(row, "span", metric).title = index < 0 ? "Eşiği geçen pencere sayısı / tüm pencereler" : "Seçilen penceredeki skor";
+    }
+  }
+  const axis = cell(chart, "div", "");
+  axis.className = "track";
+  cell(axis,"span","");
+  const ticks = cell(axis,"div","");
+  ticks.className = "ticks";
+  for (const fraction of [0,.25,.5,.75,1]) cell(ticks,"span",time(analysis.durationSeconds*fraction));
+}
+function render() {
+  if (!analysis) return;
+  const index = Number(el("window").value);
+  el("listen").disabled = index < 0;
+  el("scope").textContent = index < 0 ? "Kayıt geneli · pencere skorlarının 75. yüzdeliği" : "Seçilen pencere · " + interval(analysis.timelines.CNN[index]);
+  el("shared").replaceChildren();
+  el("other").replaceChildren();
+  for (const key of [...shared, ...Object.keys(analysis.predictions.CNN.historical).filter(k => !shared.includes(k))]) {
+    const common = shared.includes(key);
+    const row = cell(el(common ? "shared" : "other"), "tr", "");
+    cell(row,"th", labels[key] || key).scope = "row";
+    for (const arch of architectures) {
+      resultCell(row,arch,"historical",key,index);
+      if (common) resultCell(row,arch,"current",key,index);
+    }
+  }
+  paintChart(index);
+  const key = el("source").value, windows = analysis.timelines.CNN;
+  const peak = windows.reduce((best,w) => w.current[key] > best.current[key] ? w : best);
+  el("peak").textContent = "Güncel CNN · en yüksek " + labels[key].toLocaleLowerCase("tr") + " skoru " + pct(peak.current[key]) + " (" + interval(peak) + ")";
+}
+async function analyze(loadFile, sample = null) {
   if (busy) return;
   busy = true;
   analysis = undefined;
+  stopAt = null;
+  el("truth").textContent = "";
+  if (!sample) el("sample").value = "";
   el("results").hidden = true;
   el("player").hidden = true;
   el("player").pause();
@@ -92,6 +148,7 @@ async function analyze(loadFile) {
     });
     el("status").textContent = time(result.durationSeconds) + " · " + result.windowsAnalyzed + " pencere";
     el("results").hidden = false;
+    if (sample) el("truth").textContent = "OpenMIC etiketleri · " + shared.map(k => labels[k] + " " + (k in sample.known ? (sample.known[k] ? "var" : "yok") : "bilinmiyor")).join(" / ");
     render();
   } catch (err) {
     el("status").textContent = err.message;
@@ -101,23 +158,42 @@ async function analyze(loadFile) {
   }
 }
 
-el("architecture").onchange = el("threshold").onchange = render;
-el("window").onchange = () => {
-  const segment = analysis.timelines[el("architecture").value][Number(el("window").value)];
-  if (segment) el("player").currentTime = segment.start;
-  render();
+const heading = el("heading");
+const first = cell(heading,"tr","");
+cell(first,"th","Kaynak").rowSpan = 2;
+for (const arch of architectures) cell(first,"th",arch).colSpan = 2;
+const second = cell(heading,"tr","");
+for (const arch of architectures) for (const label of Object.values(editions)) cell(second,"th",label);
+for (const key of shared) el("source").add(new Option(labels[key],key));
+el("threshold").onchange = el("source").onchange = render;
+el("window").onchange = () => selectWindow(Number(el("window").value), false);
+el("listen").onclick = () => selectWindow(Number(el("window").value), true);
+el("player").ontimeupdate = () => {
+  if (stopAt !== null && el("player").currentTime >= stopAt) { el("player").pause(); stopAt = null; }
 };
+window.addEventListener("resize", () => { if (analysis) paintChart(Number(el("window").value)); });
 el("choose").onclick = () => el("file").click();
 el("file").onchange = event => {
   const file = event.target.files[0];
   if (file) analyze(() => file);
   event.target.value = "";
 };
-el("sample").onclick = () => analyze(async () => {
-  const response = await fetch("/api/sample");
-  if (!response.ok) throw new Error("Doğrulama örneğine erişilemedi.");
-  return new File([await response.blob()], response.headers.get("X-File-Name"), { type: "audio/ogg" });
-});
+async function loadSamples() {
+  const response = await fetch("/api/samples");
+  if (!response.ok) throw new Error();
+  const samples = await response.json();
+  for (const s of samples) el("sample").add(new Option(labels[s.focus] + " · " + s.artist + " — " + s.title,s.key));
+  el("sample").onchange = () => {
+    const s = samples.find(item => item.key === el("sample").value);
+    if (!s) return;
+    analyze(async () => {
+      const response = await fetch("/api/sample/" + s.key);
+      if (!response.ok) throw new Error("Test kesiti yerel veri klasöründe bulunamadı.");
+      return new File([await response.blob()],s.key + ".ogg",{type:"audio/ogg"});
+    },s);
+  };
+}
+loadSamples().catch(() => { el("status").textContent = "Test örnekleri yüklenemedi. Kendi ses dosyanı seçebilirsin."; });
 const drop = el("dropZone");
 drop.ondragover = event => { event.preventDefault(); drop.classList.add("drag"); };
 drop.ondragleave = () => drop.classList.remove("drag");
