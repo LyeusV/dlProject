@@ -7,13 +7,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, log_mel
+from src.data.audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, log_mel
 
 
 def main():
-    root = Path(__file__).resolve().parents[1]
+    root = Path(__file__).resolve().parents[2]
     data = root / "dataset/openmic-2018"
-    docs = root / "docs"
+    docs = root / "docs/data"
     mapping = json.loads((data / "class-map.json").read_text())
     classes = [(name, mapping[name]) for name in TARGET_CLASSES]
     with np.load(data / "openmic-2018.npz", allow_pickle=True, encoding="latin1") as labels:
@@ -121,10 +121,16 @@ def main():
             "![Gitar etiketli eğitim kesitinin log-Mel spektrogramı](logMelExample.png)",
             "",
             "Kontrol edilen üç eğitim kesiti: " + ", ".join(examples) + ". "
-            "Yeniden üretmek için proje Python ortamında `python src/inspectFeatures.py` çalıştırılır.",
+            "Yeniden üretmek için proje Python ortamında `python -m src.data.inspectFeatures` çalıştırılır.",
         ]
     )
-    (docs / "featureAudit.md").write_text("\n".join(report) + "\n", encoding="utf8")
+    path = docs / "openMicDataset.md"
+    prefix, marker, _ = path.read_text(encoding="utf8").partition("<!-- featureAudit -->")
+    if not marker:
+        raise ValueError(f"Feature audit section is missing from {path}")
+    section = ["## Odak sınıfların etiketleri ve ses dönüşümü", *report[1:]]
+    section = [f"#{line}" if line.startswith("## ") and i else line for i, line in enumerate(section)]
+    path.write_text(prefix + marker + "\n\n" + "\n".join(section) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

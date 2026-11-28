@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def main():
-    root = Path(__file__).resolve().parents[1] / "dataset"
+    root = Path(__file__).resolve().parents[2] / "dataset"
     source = root / "openmic-2018"
     with (source / "openmic-2018-metadata.csv").open(encoding="utf-8", newline="") as stream:
         artists = {row["sample_key"]: row["artist_id"] for row in csv.DictReader(stream)}

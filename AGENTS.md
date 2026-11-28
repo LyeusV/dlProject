@@ -1,6 +1,6 @@
 # dlProject çalışma kuralları
 
-Derin Öğrenmeye Giriş projesinin ilk hedefi, müzik kesitinde enstrüman ve vokal varlığını tahmin etmektir. Ders teslimleri için [yönergeyi](docs/courseRequirements.md), sıradaki işler için [planı](docs/plans.md) kullan.
+Derin Öğrenmeye Giriş projesinin ilk hedefi, müzik kesitinde enstrüman ve vokal varlığını tahmin etmektir. Ders teslimleri için [yönergeyi](docs/project/courseRequirements.md), sıradaki işler için [planı](docs/project/plans.md) kullan.
 
 - Proje dosyalarına İngilizce, ASCII ve camelCase ad ver. Araçların tanıdığı AGENTS.md ve .gitignore gibi standart adları koru.
 - Eğitim, değerlendirme ve çıkarım kodlarını src içinde geliştir. HTML/JS kullanıcı arayüzü web içinde, yerel model çıktıları models içinde tutulur. Eğitim ve çıkarım aynı ses dönüşümünü ve sınıf sırasını kullanır.

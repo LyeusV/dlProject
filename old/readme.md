@@ -12,7 +12,7 @@ Proje kökünde PowerShell ile çalıştırın.
 
 Deney arayüzü [127.0.0.1:8001](http://127.0.0.1:8001/) adresindedir. Ana proje kendi servisini 8000 portunda çalıştırabilir. Deney servisini durdurmak için kendi terminalinde Ctrl+C kullanın.
 
-Güncel model sınıfları, üç `models/openMic*4cBest.pt` dosyası, çıkarım kodu ve `docs/validationThresholds.json` üst projeden okunur. Ana projenin altı PyTorch kaydı ve iki NPZ modeli ile deneyin altı PyTorch kaydı Git'te saklanır. Karşılaştırma en iyi doğrulama sonucunu alan `Best.pt` dosyalarını kullanır. `Latest.pt` dosyaları son epoch'un eğitim durumunu da içerir. Kullanıcının kendi sesini analiz etmesi için OpenMIC arşivine gerek yoktur. Arayüzdeki dört resmî test kesiti ve yeniden eğitim için yerel veri klasörü gerekir.
+Güncel model sınıfları, üç `models/openMic*4cBest.pt` dosyası, çıkarım kodu ve `docs/model/validationThresholds.json` üst projeden okunur. Ana projenin üç Best PyTorch kaydı ve iki NPZ modeli ile deneyin altı PyTorch kaydı Git'te saklanır. Karşılaştırma en iyi doğrulama sonucunu alan `Best.pt` dosyalarını kullanır. `Latest.pt` dosyaları son epoch'un eğitim durumunu da içerir. Kullanıcının kendi sesini analiz etmesi için OpenMIC arşivine gerek yoktur. Arayüzdeki dört resmî test kesiti ve yeniden eğitim için yerel veri klasörü gerekir.
 
 Deney servisi yüklenen dosyanın adını ve analiz sonuçlarını `old/docs/tempUploadHistory.json` içinde tutar. Yerel yükleme geçmişi Git dışında kalır.
 

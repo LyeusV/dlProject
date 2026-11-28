@@ -12,10 +12,10 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES
-from prepareFeatures import read_cache
+from src.data.audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES
+from src.data.prepareFeatures import feature_hash, read_cache
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "dataset/openmic-2018"
 
 
@@ -288,7 +288,7 @@ def main(architecture="LSTM"):
         frame=FRAME,
         hop=HOP,
         bands=BANDS,
-        featureCodeHash=hashlib.sha256((ROOT / "src/audioFeatures.py").read_bytes()).hexdigest(),
+        featureCodeHash=feature_hash(),
         splitHashes=[
             hashlib.sha256("\n".join(ds.keys).encode()).hexdigest()
             for ds in (train, validation)

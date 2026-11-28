@@ -6,8 +6,8 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.special import expit
 
-from audioFeatures import TARGET_CLASSES
-from prepareFeatures import DATA, ROOT, read_cache
+from src.data.audioFeatures import TARGET_CLASSES
+from src.data.prepareFeatures import DATA, ROOT, read_cache
 
 CLASSES = list(TARGET_CLASSES)
 PENALTY = 0.02
@@ -127,7 +127,7 @@ def main():
             threshold=0.5,
             penalty=PENALTY,
         )
-    (ROOT / "docs/representationResults.md").write_text("\n".join(report) + "\n", encoding="utf8")
+    (ROOT / "docs/experiments/representationResults.md").write_text("\n".join(report) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

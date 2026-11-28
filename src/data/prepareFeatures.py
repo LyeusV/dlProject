@@ -15,16 +15,17 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, log_mel
+from src.data.audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, log_mel
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "dataset/openmic-2018"
 CACHE = ROOT / "dataset/logMelCache"
 SHAPE = (1 + (10 * SAMPLE_RATE - FRAME) // HOP, BANDS)
 
 
 def feature_hash():
-    return hashlib.sha256((ROOT / "src/audioFeatures.py").read_bytes()).hexdigest()
+    source = Path(__file__).with_name("audioFeatures.py").read_bytes()
+    return hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def groups():
@@ -67,7 +68,7 @@ def read_cache():
         try:
             array = open_shard(path, len(keys))
         except (OSError, ValueError, EOFError) as error:
-            raise RuntimeError("Feature cache missing or invalid. Run src/prepareFeatures.py first.") from error
+            raise RuntimeError("Feature cache missing or invalid. Run python -m src.data.prepareFeatures first.") from error
         index.update((key, (array, row)) for row, key in enumerate(keys))
     return index
 

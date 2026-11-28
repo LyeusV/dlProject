@@ -1069,7 +1069,7 @@ async function handleFileUpload(file) {
     subEl.textContent = `${formatDuration(data.durationSeconds)} uzunluğundaki kayıt ${data.windowsAnalyzed} pencere ile analiz edildi.`;
   } catch (err) {
     titleEl.textContent = "Tahmin sunucusuna bağlanılamadı!";
-    subEl.textContent = "Dosya yükleme için terminalde 'python src/serveApp.py' komutunun açık olduğundan emin ol. (" + err.message + ")";
+    subEl.textContent = "Dosya yükleme için terminalde 'python -m web.serveApp' komutunun açık olduğundan emin ol. (" + err.message + ")";
   }
 }
 

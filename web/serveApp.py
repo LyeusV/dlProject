@@ -9,11 +9,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
-from predictAudio import analyze_audio, get_models
-from trainLstm import DATA, ROOT
+from src.model.predictAudio import analyze_audio, get_models
+from src.model.train.trainLstm import DATA, ROOT
 
 WEB_DIR = ROOT / "web"
-HISTORY_PATH = ROOT / "docs/uploadHistory.json"
+HISTORY_PATH = ROOT / "docs/web/uploadHistory.json"
 
 
 def append_upload_history(result):
@@ -32,6 +32,7 @@ def append_upload_history(result):
         timelines=result["timelines"],
     )
     entries.append(entry)
+    HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
     HISTORY_PATH.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 

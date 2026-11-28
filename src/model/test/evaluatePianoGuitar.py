@@ -6,9 +6,9 @@ import json
 import numpy as np
 import torch
 
-from audioFeatures import log_mel
-from predictAudio import MODELS, get_models
-from prepareFeatures import DATA, ROOT, audio_path
+from src.data.audioFeatures import log_mel
+from src.model.predictAudio import MODELS, get_models
+from src.data.prepareFeatures import DATA, ROOT, audio_path
 
 
 def main():
@@ -23,7 +23,7 @@ def main():
         metadata = {row["sample_key"]: row for row in csv.DictReader(source)}
 
     models, thresholds, device = get_models()
-    lock = json.loads((ROOT / "docs/validationThresholds.json").read_text())
+    lock = json.loads((ROOT / "docs/model/validationThresholds.json").read_text())
     for arch, (_, classes) in models.items():
         identity = lock[arch]["model"]
         run, _ = MODELS[arch]
@@ -52,7 +52,7 @@ def main():
                             row[name + "Score"] = round(float(values[i]), 6)
                             row[name + "Decision"] = int(values[i] >= thresholds[arch][i])
                         records.append(row)
-    with (ROOT / "docs/pianoGuitarDecisions.csv").open("w", encoding="utf8", newline="") as out:
+    with (ROOT / "docs/experiments/pianoGuitarDecisions.csv").open("w", encoding="utf8", newline="") as out:
         writer = csv.DictWriter(out, fieldnames=list(records[0]))
         writer.writeheader()
         writer.writerows(records)

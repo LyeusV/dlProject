@@ -16,27 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
 
 
-# The two standalone projects use the same absolute module names internally.
-# Keep the current predictor's imports local to that predictor so a caller can
-# also import the historical training scripts in the same Python process.
-def load_current_predictor():
-    module_names = ("predictAudio", "trainLstm", "audioFeatures", "prepareFeatures")
-    previous = {name: sys.modules.pop(name) for name in module_names if name in sys.modules}
-    write_setting = sys.dont_write_bytecode
-    sys.path.insert(0, str(PROJECT / "src"))
-    try:
-        sys.dont_write_bytecode = True
-        import predictAudio
+if str(PROJECT) not in sys.path:
+    sys.path.insert(0, str(PROJECT))
 
-        return predictAudio
-    finally:
-        for name in module_names:
-            sys.modules.pop(name, None)
-        sys.modules.update(previous)
-        sys.dont_write_bytecode = write_setting
-        sys.path.pop(0)
+from src.model import predictAudio as current
 
-current = load_current_predictor()
 HISTORICAL = {
     "CNN": ("openMicCnnFull01Best.pt", historicalModels.InstrumentCnn),
     "LSTM": ("openMicLstmFull03Best.pt", historicalModels.InstrumentLstm),
@@ -57,7 +41,7 @@ def load_checkpoint(path, constructor, device):
 @lru_cache(maxsize=1)
 def load_models():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    lock = json.loads((PROJECT / "docs/validationThresholds.json").read_text(encoding="utf8"))
+    lock = json.loads((PROJECT / "docs/model/validationThresholds.json").read_text(encoding="utf8"))
     models = {}
     for arch, (filename, constructor) in HISTORICAL.items():
         historical, config = load_checkpoint(ROOT / "models" / filename, constructor, device)

@@ -1,8 +1,8 @@
 /dataset/
 /models/*
 !/models/.gitkeep
-/docs/uploadHistory.json
-/new/docs/uploadHistory.json
+/docs/web/uploadHistory.json
+/new/docs/web/uploadHistory.json
 __pycache__/
 .venv/
 node_modules/

@@ -18,12 +18,12 @@ from torch.utils.data import DataLoader, Dataset
 
 ROOT = Path(__file__).resolve().parents[2]
 TRY_DIR = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, log_mel
-from evaluateModels import rank_counts, select_balanced_threshold
-from prepareFeatures import DATA, audio_path, read_cache
-from trainLstm import InstrumentCnn, InstrumentLstm, InstrumentRnn
+from src.data.audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, log_mel
+from src.model.evaluateModels import rank_counts, select_balanced_threshold
+from src.data.prepareFeatures import DATA, audio_path, read_cache
+from src.model.train.trainLstm import InstrumentCnn, InstrumentLstm, InstrumentRnn
 
 ARCHITECTURES = {
     "RNN": InstrumentRnn,

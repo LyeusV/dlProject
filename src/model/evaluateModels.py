@@ -15,16 +15,16 @@ from matplotlib.backends.backend_pdf import PdfPages
 import numpy as np
 import torch
 
-from audioFeatures import TARGET_CLASSES
-from prepareFeatures import audio_path, feature_hash, log_mel, read_cache
-from trainLstm import DATA, ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
+from src.data.audioFeatures import TARGET_CLASSES
+from src.data.prepareFeatures import audio_path, feature_hash, log_mel, read_cache
+from src.model.train.trainLstm import DATA, ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
 
 MODELS = {
     "RNN": ("openMicRnn4c", InstrumentRnn),
     "LSTM": ("openMicLstm4c", InstrumentLstm),
     "CNN": ("openMicCnn4c", InstrumentCnn),
 }
-LOCK = ROOT / "docs/validationThresholds.json"
+LOCK = ROOT / "docs/model/validationThresholds.json"
 
 
 def rank_counts(target, score):
@@ -158,8 +158,8 @@ def main(phase):
                 f"| {name} | {identifiers[name]['epoch']} | {np.mean(f1_05):.4f} | {np.mean(f1_tuned):.4f} | {np.mean(tnrs):.4f} |"
             )
         LOCK.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf8")
-        (ROOT / "docs/modelValidation.md").write_text("\n".join(report_val + per_class_lines) + "\n", encoding="utf8")
-        print("Validation thresholds and docs/modelValidation.md saved.")
+        (ROOT / "docs/model/modelValidation.md").write_text("\n".join(report_val + per_class_lines) + "\n", encoding="utf8")
+        print("Validation thresholds and docs/model/modelValidation.md saved.")
         return
     report_test(classes, scores, lock, truth, known)
 
@@ -177,7 +177,7 @@ def report_test(classes, scores, lock, truth, known):
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
     details = []
-    with PdfPages(ROOT / "docs/testFigures.pdf") as pdf:
+    with PdfPages(ROOT / "docs/model/testFigures.pdf") as pdf:
         for name, batches in scores.items():
             probabilities = np.concatenate(batches)
             thresholds = np.array(lock[name]["thresholds"])
@@ -249,7 +249,7 @@ def report_test(classes, scores, lock, truth, known):
                 f"| {name} | {np.mean(f1s):.4f} | {2*tp/(2*tp+fp+fn):.4f} | {np.mean(aps):.4f} | "
                 f"{np.mean(aucs):.4f} | {(tp+tn)/known.sum():.4f} | {np.mean(tnrs):.4f} |"
             )
-    (ROOT / "docs/testResults.md").write_text("\n".join(report + details) + "\n", encoding="utf8")
+    (ROOT / "docs/model/testResults.md").write_text("\n".join(report + details) + "\n", encoding="utf8")
     print("\n".join(report[-3:]))
 
 

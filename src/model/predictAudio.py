@@ -11,8 +11,8 @@ import torch
 from torch import nn
 from scipy.signal import resample_poly, windows
 
-from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, mel_filters
-from trainLstm import ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
+from src.data.audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, mel_filters
+from src.model.train.trainLstm import ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
 
 
 class HistoricalLstm(nn.Module):
@@ -110,7 +110,7 @@ def get_models():
     if _LOADED_MODELS is not None:
         return _LOADED_MODELS, _THRESHOLDS, _DEVICE
     _DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    lock_path = ROOT / "docs/validationThresholds.json"
+    lock_path = ROOT / "docs/model/validationThresholds.json"
     lock_data = json.loads(lock_path.read_text(encoding="utf8")) if lock_path.exists() else {}
     _LOADED_MODELS = {}
     _THRESHOLDS = {}

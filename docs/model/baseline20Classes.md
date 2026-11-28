@@ -6,8 +6,8 @@ Bu belge, projenin ilk aşamasında OpenMIC-2018 veri setinin tamamı (**19.997 
 
 ## 1. Veri Büyüklüğü ve Başlangıç Mimari Kararı
 
-- **Ders veri büyüklüğü şartı ($\ge 10.000$ örnek):** OpenMIC-2018 v1.0.0 toplam **20.000 adet 10 saniyelik gerçek müzik kesiti** içerir. Sanatçı ayrıklığı denetiminde (`src/prepareSplits.py`) test kümesinde de yer alan sanatçı `15155`'e ait 3 eğitim kesiti ayrılmış, geriye **19.997 kesit** (%99,985) kalmıştır.
-- **Mimari gelişim sırası:** Proje ilk planlandığında ([gptProjectMemory.md](gptProjectMemory.md)) zaman-frekans örüntülerini yakalamak üzere **sıfırdan eğitilen 2D CNN** hedeflenmiştir. Ardından ders yönergesindeki ([courseRequirements.md](courseRequirements.md)) zamansal modellerin karşılaştırılması şartı doğrultusunda aynı 498 × 64 log-Mel önbelleği (`dataset/logMelCache/`, 14.912 eğitim+doğrulama kesiti, 1,90 GB) üzerinde **Standart RNN**, **LSTM** ve **2D CNN** eşit koşullarda (`hidden=64`, `batch_size=16`, `Adam lr=0,001`, `seed=42`, `patience=10`) eğitilmiştir.
+- **Ders veri büyüklüğü şartı ($\ge 10.000$ örnek):** OpenMIC-2018 v1.0.0 toplam **20.000 adet 10 saniyelik gerçek müzik kesiti** içerir. Sanatçı ayrıklığı denetiminde (`src/data/prepareSplits.py`) test kümesinde de yer alan sanatçı `15155`'e ait 3 eğitim kesiti ayrılmış, geriye **19.997 kesit** (%99,985) kalmıştır.
+- **Mimari gelişim sırası:** Proje ilk planlandığında ([gptProjectMemory.md](../project/gptProjectMemory.md)) zaman-frekans örüntülerini yakalamak üzere **sıfırdan eğitilen 2D CNN** hedeflenmiştir. Ardından ders yönergesindeki ([courseRequirements.md](../project/courseRequirements.md)) zamansal modellerin karşılaştırılması şartı doğrultusunda aynı 498 × 64 log-Mel önbelleği (`dataset/logMelCache/`, 14.912 eğitim+doğrulama kesiti, 1,90 GB) üzerinde **Standart RNN**, **LSTM** ve **2D CNN** eşit koşullarda (`hidden=64`, `batch_size=16`, `Adam lr=0,001`, `seed=42`, `patience=10`) eğitilmiştir.
 
 ---
 
@@ -46,7 +46,7 @@ OpenMIC-2018'de 12.006 eğitim kesiti × 20 sınıf = 240.120 hücrenin yalnızc
 ### A. Pilot ve Önbellek Hızlanma Ölçümleri
 - **Pilot koşu (`openMicLstmPilot01`):** 512 eğitim ve 256 doğrulama kesitinde 3 epoch'ta doğrulama kaybı `0,6280`'den `0,5927`'ye düşmüş, Macro F1 `0,4369` olmuştur (toplam 1 dk 12 sn).
 - **Tam veri önbelleksiz referans (`openMicLstmFull01`, Epoch 1):** 12.006 eğitim ve 2.906 doğrulama kesitinde ham OGG dosyalarından anlık dönüşümle tek epoch **500,4 saniye** (8 dk 24 sn) sürmüştür (Eğitim kaybı `0,5735`, doğrulama kaybı `0,5492`, Macro F1 `0,4893`).
-- **Paylaşılan log-Mel önbelleği (`src/prepareFeatures.py`):** 14.912 kesitin 156 NumPy dosyasına (`1,90 GB`) yazılması 5 dk 57 sn sürmüş; önbellek sonrası RTX 3070 Laptop üzerinde tam veri epoch süresi **500,4 saniyeden 14,7 saniyeye (~34 kat hızlanma)** inmiştir.
+- **Paylaşılan log-Mel önbelleği (`src/data/prepareFeatures.py`):** 14.912 kesitin 156 NumPy dosyasına (`1,90 GB`) yazılması 5 dk 57 sn sürmüş; önbellek sonrası RTX 3070 Laptop üzerinde tam veri epoch süresi **500,4 saniyeden 14,7 saniyeye (~34 kat hızlanma)** inmiştir.
 - **Erken durdurma sabrı deneyi (`openMicLstmFull02` vs `openMicLstmFull03`):** Sabır 2 (`Full01`) 1. epoch'ta (`0,4893`), sabır 5 (`Full02`) 10. epoch'ta (`0,6061`), sabır 10 (`Full03`) ise 47. epoch'ta **`0,6409`** doğrulama Macro F1 skoruna ulaşmıştır.
 
 ### B. Üç Modelin 20 Sınıflı Doğrulama Karşılaştırması (@0,5 Eşiği)
@@ -137,4 +137,4 @@ Sunumda ve raporda **"1. Aşama (20 Sınıf, Ham Mimari) -> Kök Neden Analizi -
    - Piyano/gitar karışmasını incelemek için önce 3 kaynakta (`guitar`, `piano`, `voice`) yapılan lojistik regresyon deneyinde:
      - Standartlaştırılmış **Log-Mel özeti:** Gitar F1 `0,9256`, Piyano F1 `0,9314`, Vokal F1 `0,8765` (Macro F1 **`0,9112`**), ancak gitar yanlış pozitif oranı **26/69 (%37,7)** ve sadece piyano olan 6 kesitte **2/6** yanlış alarm.
      - **VGGish özeti:** Gitar F1 `0,9586`, Piyano F1 `0,9670`, Vokal F1 `0,9521` (Macro F1 **`0,9592`**), gitar yanlış pozitif oranı **9/69 (%13,0)** ve sadece piyano olan 6 kesitte **0/6** yanlış alarm.
-   - 4 kaynağa (`guitar`, `piano`, `violin`, `voice`) genişletilip `pos_weight` eklendiğinde ([representationResults.md](representationResults.md)) Log-Mel özeti yanlış alarmları **15/69**'a, 2. aşama **2D CNN** modelimiz ise doğrulamada **10/69 (%14,5)** ve resmî testte **15/150 (%10,0)** seviyesine düşürerek VGGish kalitesini yakalamıştır.
+   - 4 kaynağa (`guitar`, `piano`, `violin`, `voice`) genişletilip `pos_weight` eklendiğinde ([representationResults.md](../experiments/representationResults.md)) Log-Mel özeti yanlış alarmları **15/69**'a, 2. aşama **2D CNN** modelimiz ise doğrulamada **10/69 (%14,5)** ve resmî testte **15/150 (%10,0)** seviyesine düşürerek VGGish kalitesini yakalamıştır.

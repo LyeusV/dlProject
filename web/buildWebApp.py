@@ -7,11 +7,11 @@ import soundfile as sf
 import torch
 from scipy.special import expit
 
-from audioFeatures import TARGET_CLASSES, log_mel
-from compareRepresentations import summary
-from predictAudio import DISPLAY_ORDER, LABELS_TR, analyze_audio
-from prepareFeatures import audio_path
-from trainLstm import DATA, ROOT
+from src.data.audioFeatures import TARGET_CLASSES, log_mel
+from src.model.validation.compareRepresentations import summary
+from src.model.predictAudio import DISPLAY_ORDER, LABELS_TR, analyze_audio
+from src.data.prepareFeatures import audio_path
+from src.model.train.trainLstm import DATA, ROOT
 
 DEMO_CLIPS = [
     ("003904_138240", "Akustik Gitar", "Gitar VAR · Keman YOK · Vokal YOK"),
@@ -1178,7 +1178,7 @@ async function handleFileUpload(file) {{
     subEl.textContent = `${{formatDuration(data.durationSeconds)}} uzunluğundaki kayıt ${{data.windowsAnalyzed}} pencere ile analiz edildi.`;
   }} catch (err) {{
     titleEl.textContent = "Tahmin sunucusuna bağlanılamadı!";
-    subEl.textContent = "Dosya yükleme için terminalde 'python src/serveApp.py' komutunun açık olduğundan emin ol. (" + err.message + ")";
+    subEl.textContent = "Dosya yükleme için terminalde 'python -m web.serveApp' komutunun açık olduğundan emin ol. (" + err.message + ")";
   }}
 }}
 
