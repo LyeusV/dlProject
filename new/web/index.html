@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenMIC · 20 enstrüman</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Enstrüman analizi</h1>
+      <p>Bir ses kaydında 20 enstrümanı üç modelle karşılaştır.</p>
+    </header>
+    <form id="upload">
+      <label for="audioFile">Ses dosyası</label>
+      <div class="controls">
+        <input id="audioFile" type="file" accept=".mp3,.wav,.ogg,.flac,audio/*" required>
+        <button>Analiz et</button>
+      </div>
+      <p id="status" role="status">MP3, WAV, OGG veya FLAC · En fazla 100 MB</p>
+    </form>
+    <section id="results" hidden>
+      <h2 id="recording"></h2>
+      <audio id="player" controls preload="metadata"></audio>
+      <form id="range" class="controls">
+        <label>Başlangıç (sn) <input id="start" type="number" min="0" step="any" value="0" required></label>
+        <label>Bitiş (sn) <input id="end" type="number" min="0" step="any" required></label>
+        <button>Aralığı dinle</button>
+        <button type="button" id="whole">Tüm kaydı dinle</button>
+      </form>
+      <p id="playStatus" role="status"></p>
+      <h2>Kayıt özeti</h2>
+      <div class="table" id="focus"></div>
+      <details>
+        <summary>Diğer 16 enstrüman</summary>
+        <div class="table" id="other"></div>
+      </details>
+      <h2>Zaman çizelgesi</h2>
+      <p>Bir aralığı seçerek dinleyebilirsin. Her satır bir analiz penceresidir.</p>
+      <div class="controls">
+        <label>Model <select id="model"><option>CNN</option><option>LSTM</option><option>RNN</option></select></label>
+        <label>Enstrüman grubu <select id="group"><option value="focus">Öncelikli dört enstrüman</option><option value="other">Diğer 16 enstrüman</option></select></label>
+      </div>
+      <div class="table" id="timeline"></div>
+    </section>
+  </main>
+</body>
+</html>

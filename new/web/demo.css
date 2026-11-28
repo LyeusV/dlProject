@@ -1,0 +1,35 @@
+:root {
+  color-scheme: dark;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  line-height: 1.55;
+  background: #111516;
+  color: #ecf1ed;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1050px; margin: auto; padding: clamp(20px, 5vw, 60px); }
+header { border-bottom: 1px solid #394742; margin-bottom: 28px; }
+h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); letter-spacing: -.055em; line-height: 1; margin: 0; }
+h2 { margin: 26px 0 8px; overflow-wrap: anywhere; }
+p { color: #b7c6be; }
+#upload, details { padding: 16px; border: 1px solid #394742; border-radius: 12px; background: #19211e; }
+#status:empty, #playStatus:empty { display: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.controls label { display: grid; gap: 4px; }
+input, select, button { font: inherit; }
+input[type=file] { max-width: 100%; }
+input[type=number] { width: 100px; }
+input[type=number], select { padding: 6px; }
+button { border: 0; border-radius: 6px; padding: 7px 13px; background: #abe7bc; color: #0b2416; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+audio { display: block; width: 100%; margin: 12px 0 18px; }
+details { margin-top: 12px; }
+summary { cursor: pointer; font-weight: 650; }
+.table { overflow: auto; margin-top: 10px; }
+#timeline { max-height: 480px; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th, td { padding: 8px 12px; border-bottom: 1px solid #394742; }
+thead { position: sticky; top: 0; background: #19211e; }
+.present { color: #abe7bc; font-weight: 660; }
+.absent { color: #b7c6be; }
+:focus-visible { outline: 2px solid #fff2ad; outline-offset: 3px; }
