@@ -3,11 +3,15 @@ import argparse
 from datetime import datetime
 import json
 import mimetypes
+import sys
 import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.model.predictAudio import analyze_audio, get_models
 from src.model.train.trainLstm import DATA, ROOT
