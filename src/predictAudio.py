@@ -1,4 +1,4 @@
-"""Predict instrument presence probabilities for an audio file (MP3, WAV, OGG, FLAC)."""
+"""Predict instrument presence probabilities for an audio file (MP3, WAV, OGG, FLAC) across current, old, and try models."""
 import argparse
 import io
 import json
@@ -8,19 +8,90 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
+from torch import nn
 from scipy.signal import resample_poly, windows
 
 from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE, TARGET_CLASSES, mel_filters
 from trainLstm import ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
+
+
+class HistoricalLstm(nn.Module):
+    def __init__(self, hidden, outputs):
+        super().__init__()
+        self.lstm = nn.LSTM(BANDS, hidden, batch_first=True)
+        self.classifier = nn.Linear(hidden, outputs)
+
+    def forward(self, features):
+        sequence, _ = self.lstm(features)
+        return self.classifier(sequence.mean(dim=1))
+
+
+class HistoricalRnn(nn.Module):
+    def __init__(self, hidden, outputs):
+        super().__init__()
+        self.rnn = nn.RNN(BANDS, hidden, batch_first=True, nonlinearity="tanh")
+        self.classifier = nn.Linear(hidden, outputs)
+
+    def forward(self, features):
+        sequence, _ = self.rnn(features)
+        return self.classifier(sequence.mean(dim=1))
+
+
+class HistoricalCnn(nn.Module):
+    def __init__(self, hidden, outputs):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(1, 16, kernel_size=3, stride=(2, 1), padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(32, hidden, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.AdaptiveAvgPool2d((1, 4)),
+        )
+        self.classifier = nn.Linear(hidden * 4, outputs)
+
+    def forward(self, features):
+        pooled = self.features(features.unsqueeze(1))
+        return self.classifier(pooled.flatten(1))
+
 
 MODELS = {
     "CNN": ("openMicCnn4c", InstrumentCnn),
     "LSTM": ("openMicLstm4c", InstrumentLstm),
     "RNN": ("openMicRnn4c", InstrumentRnn),
 }
+OLD_MODELS = {
+    "CNN": ("openMicCnnFull01", HistoricalCnn),
+    "LSTM": ("openMicLstmFull03", HistoricalLstm),
+    "RNN": ("openMicRnnFull01", HistoricalRnn),
+}
+TRY_MODELS = {
+    "CNN": ("openMicCnn20cMasked", InstrumentCnn),
+    "LSTM": ("openMicLstm20cMasked", InstrumentLstm),
+    "RNN": ("openMicRnn20cMasked", InstrumentRnn),
+}
 LABELS_TR = {
+    "accordion": "Akordeon",
+    "banjo": "Banjo",
+    "bass": "Bas",
+    "cello": "Viyolonsel",
+    "clarinet": "Klarnet",
+    "cymbals": "Zil",
+    "drums": "Davul",
+    "flute": "Flüt",
     "guitar": "Gitar",
+    "mallet_percussion": "Tokmaklı Vurmalılar",
+    "mandolin": "Mandolin",
+    "organ": "Org",
     "piano": "Piyano",
+    "saxophone": "Saksafon",
+    "synthesizer": "Sentezleyici",
+    "trombone": "Trombon",
+    "trumpet": "Trompet",
+    "ukulele": "Ukulele",
     "violin": "Keman",
     "voice": "Vokal",
 }
@@ -28,6 +99,9 @@ DISPLAY_ORDER = ["guitar", "piano", "voice", "violin"]
 
 _LOADED_MODELS = None
 _THRESHOLDS = None
+_OLD_MODELS = None
+_TRY_MODELS = None
+_TRY_THRESHOLDS = None
 _DEVICE = None
 
 
@@ -55,6 +129,40 @@ def get_models():
             else [0.5] * len(classes)
         )
     return _LOADED_MODELS, _THRESHOLDS, _DEVICE
+
+
+def get_extra_models():
+    global _OLD_MODELS, _TRY_MODELS, _TRY_THRESHOLDS
+    _, _, device = get_models()
+    if _OLD_MODELS is None:
+        _OLD_MODELS = {}
+        for arch, (run, constructor) in OLD_MODELS.items():
+            ckpt_path = ROOT / "old/models" / f"{run}Best.pt"
+            if ckpt_path.is_file():
+                state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+                classes = state["config"]["classes"]
+                model = constructor(state["config"]["hidden"], len(classes))
+                model.load_state_dict(state["model"])
+                model.to(device).eval()
+                _OLD_MODELS[arch] = (model, classes)
+    if _TRY_MODELS is None:
+        _TRY_MODELS = {}
+        try_lock_path = ROOT / "try/docs/validationThresholds.json"
+        _TRY_THRESHOLDS = (
+            json.loads(try_lock_path.read_text(encoding="utf8")).get("thresholds", {})
+            if try_lock_path.is_file()
+            else {}
+        )
+        for arch, (run, constructor) in TRY_MODELS.items():
+            ckpt_path = ROOT / "try/models" / f"{run}Best.pt"
+            if ckpt_path.is_file():
+                state = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+                classes = state["config"]["classes"]
+                model = constructor(state["config"]["hidden"], len(classes))
+                model.load_state_dict(state["model"])
+                model.to(device).eval()
+                _TRY_MODELS[arch] = (model, classes)
+    return _OLD_MODELS, _TRY_MODELS, _TRY_THRESHOLDS
 
 
 def decode_audio(source):
@@ -112,19 +220,15 @@ def extract_windows_from_mono(mono, window_sec=10.0, hop_sec=5.0):
     return np.stack(mel_windows), window_ranges, duration
 
 
-def analyze_audio(source, filename="audio.mp3"):
-    models, thresholds_map, device = get_models()
-    mono = decode_audio(source)
-    bars = compute_waveform_bars(mono)
-    windows_mel, window_ranges, duration = extract_windows_from_mono(mono)
-    batch = torch.from_numpy(windows_mel).to(device)
-
-    predictions = {}
-    timelines = {}
+def _run_suite(models_dict, thresholds_dict, batch, window_ranges, device):
+    preds, tlines = {}, {}
     with torch.inference_mode():
-        for arch, (model, classes) in models.items():
-            thresholds = thresholds_map[arch]
-            window_probs = model(batch).sigmoid().cpu().numpy()
+        for arch, (model, classes) in models_dict.items():
+            thresholds = thresholds_dict.get(arch, [0.5] * len(classes))
+            window_probs = np.concatenate([
+                model(chunk.to(device)).sigmoid().cpu().numpy()
+                for chunk in batch.split(32)
+            ])
             song_probs = (
                 np.quantile(window_probs, 0.75, axis=0)
                 if len(window_probs) > 1
@@ -137,8 +241,8 @@ def analyze_audio(source, filename="audio.mp3"):
                     threshold=round(float(th) * 100, 1),
                     present=bool(prob >= th),
                 )
-            predictions[arch] = arch_pred
-            timelines[arch] = [
+            preds[arch] = arch_pred
+            tlines[arch] = [
                 dict(
                     start=start_sec,
                     end=end_sec,
@@ -149,6 +253,28 @@ def analyze_audio(source, filename="audio.mp3"):
                 )
                 for w_idx, (start_sec, end_sec) in enumerate(window_ranges)
             ]
+    return preds, tlines
+
+
+def analyze_audio(source, filename="audio.mp3"):
+    models, thresholds_map, device = get_models()
+    old_models, try_models, try_thresholds = get_extra_models()
+    mono = decode_audio(source)
+    bars = compute_waveform_bars(mono)
+    windows_mel, window_ranges, duration = extract_windows_from_mono(mono)
+    batch = torch.from_numpy(windows_mel)
+
+    predictions, timelines = _run_suite(models, thresholds_map, batch, window_ranges, device)
+    old_preds, old_timelines = (
+        _run_suite(old_models, {}, batch, window_ranges, device)
+        if old_models
+        else ({}, {})
+    )
+    try_preds, try_timelines = (
+        _run_suite(try_models, try_thresholds, batch, window_ranges, device)
+        if try_models
+        else ({}, {})
+    )
 
     return dict(
         file=filename,
@@ -157,6 +283,10 @@ def analyze_audio(source, filename="audio.mp3"):
         bars=bars,
         predictions=predictions,
         timelines=timelines,
+        oldPredictions=old_preds,
+        oldTimelines=old_timelines,
+        tryPredictions=try_preds,
+        tryTimelines=try_timelines,
     )
 
 

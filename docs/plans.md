@@ -137,7 +137,7 @@ Deneyi yeniden çalıştırmak için proje kökünde `python src/evaluatePianoGu
 
 ### Gitar etiketi bilinmeyen piyano kayıtlarının dinleme denetimi
 
-Eğitimde piyano etiketi pozitif 750 kesitin 46'sında gitar yok, 6'sında gitar var ve 698'inde gitar bilinmiyor. İlk dinleme için son gruptaki kesit anahtarları sıralandı ve Python `random.Random(3573255846).sample(pool, 10)` ile geri koymadan çekildi. Örneklem 10 kayıt ve 9 sanatçı içeriyor. Seçimde model skorları kullanılmadı. Dinleyici gitar için var, yok veya emin değilim seçebilir. [Dinleme sayfası](../thrash/index.html)
+Eğitimde piyano etiketi pozitif 750 kesitin 46'sında gitar yok, 6'sında gitar var ve 698'inde gitar bilinmiyor. İlk dinleme için son gruptaki kesit anahtarları sıralandı ve Python `random.Random(3573255846).sample(pool, 10)` ile geri koymadan çekildi. Örneklem 10 kayıt ve 9 sanatçı içeriyor. Seçimde model skorları kullanılmadı. Dinleyici gitar için var, yok veya emin değilim seçebilir.
 
 İlk turda bir dinleyici 9 kesitte gitar duymadığını bildirdi. 8. kesitte (`143146_34560`) pes piyano notası ile efektli gitar veya bas arasında kararsız kaldı. Bu kesitin gitar etiketi bilinmiyor. Dinleyici kararları alındıktan sonra üç güncel Best modelin gitar kararları ortak log-Mel dönüşümü ve sabit doğrulama eşikleriyle hesaplandı. Üç model de 10 kesitin tamamında gitar eşiğinin altında kaldı. Dokuz belirgin kararda model başına yanlış gitar uyarısı 0/9 oldu. Örnekler eğitim bölümünden geldiği için bu sayı bağımsız bir performans ölçümü değildir. [Kesit bazında dinleyici ve model kararları](pianoGuitarListeningReview.csv)
 

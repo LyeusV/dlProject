@@ -17,6 +17,7 @@
     --gray-bar: #5b6472;
     --blue: #4f86df;
     --amber: #e09f3e;
+    --purple: #a371f7;
   }
   * { box-sizing: border-box; }
   body {
@@ -28,7 +29,7 @@
     line-height: 1.5;
   }
   .container {
-    max-width: 980px;
+    max-width: 1020px;
     margin: 0 auto;
   }
   header {
@@ -48,7 +49,7 @@
     color: var(--muted);
     margin: 0;
     font-size: 0.92rem;
-    max-width: 680px;
+    max-width: 700px;
   }
   .server-badge {
     display: inline-flex;
@@ -120,11 +121,6 @@
     font-size: 0.82rem;
     margin: 0.15rem 0 0;
   }
-  .upload-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
   .btn-primary {
     background: var(--blue);
     color: #fff;
@@ -138,6 +134,19 @@
   }
   .btn-primary:hover {
     background: #3d75d2;
+  }
+  .btn-secondary {
+    background: var(--card-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.42rem 0.8rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    border-color: #4b586e;
   }
   .toolbar {
     display: flex;
@@ -162,7 +171,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.42rem 0.82rem;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -176,16 +185,25 @@
     color: #8ab4f8;
     border-color: var(--blue);
   }
-  .metric-pill {
+  .edition-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
     font-size: 0.82rem;
     color: var(--muted);
   }
-  .metric-pill b {
+  .edition-select {
+    background: var(--card-alt);
     color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.83rem;
+    font-weight: 600;
   }
   .clip-tabs {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
     gap: 0.55rem;
     margin-bottom: 1.25rem;
   }
@@ -275,10 +293,21 @@
     color: var(--muted);
     margin: 0.15rem 0 0;
   }
+  .metric-pill {
+    font-size: 0.81rem;
+    color: var(--muted);
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    padding: 0.38rem 0.75rem;
+    border-radius: 8px;
+  }
+  .metric-pill b {
+    color: var(--text);
+  }
   audio {
     width: 100%;
     height: 38px;
-    margin: 0.35rem 0 0.7rem;
+    margin: 0.35rem 0 0.5rem;
     border-radius: 8px;
   }
   .waveform {
@@ -286,33 +315,67 @@
     align-items: center;
     justify-content: space-between;
     gap: 4px;
-    height: 92px;
-    padding: 0.75rem 0.5rem;
-    margin: 0.35rem 0 1.35rem;
+    height: 88px;
+    padding: 0.7rem 0.5rem;
+    margin: 0.25rem 0 0.75rem;
     background: rgba(13, 17, 23, 0.6);
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.04);
     cursor: pointer;
+    user-select: none;
   }
   .wave-bar {
     flex: 1;
     background: var(--blue);
     border-radius: 99px;
     min-height: 8px;
-    opacity: 0.7;
-    transition: opacity 0.15s ease, background 0.15s ease;
+    opacity: 0.55;
+    transition: opacity 0.12s ease, background 0.12s ease;
+  }
+  .wave-bar.in-range {
+    opacity: 0.85;
   }
   .wave-bar.played {
     opacity: 1;
     background: #72a7fb;
   }
+  .range-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.82rem;
+  }
+  .range-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .range-controls input[type="number"] {
+    width: 68px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.28rem 0.45rem;
+    font-size: 0.82rem;
+  }
   .section-title {
     font-size: 1.02rem;
     font-weight: 650;
-    margin: 0 0 0.9rem;
+    margin: 0 0 0.85rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
   .section-title span {
     font-size: 0.8rem;
@@ -383,7 +446,7 @@
     border-radius: 6px;
     text-align: center;
     font-weight: 600;
-    min-width: 108px;
+    min-width: 112px;
   }
   .truth-VAR {
     background: rgba(25, 179, 107, 0.14);
@@ -403,14 +466,14 @@
   .compare-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 1.35rem;
-    font-size: 0.85rem;
+    margin-top: 1.15rem;
+    font-size: 0.83rem;
     background: var(--card-alt);
     border-radius: 12px;
     overflow: hidden;
   }
   .compare-table th, .compare-table td {
-    padding: 0.6rem 0.85rem;
+    padding: 0.55rem 0.7rem;
     text-align: right;
     border-bottom: 1px solid var(--border);
   }
@@ -421,25 +484,85 @@
   .compare-table th {
     color: var(--muted);
     font-weight: 600;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.22);
   }
   .compare-table tr:last-child td {
     border-bottom: none;
   }
-  .timeline-box {
-    margin-top: 1.25rem;
+  details.drawer {
+    margin-top: 0.9rem;
     background: var(--card-alt);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 0.9rem 1rem;
+    overflow: hidden;
+  }
+  details.drawer summary {
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #8ab4f8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none;
+  }
+  details.drawer summary::-webkit-details-marker {
     display: none;
   }
-  .timeline-box h3 {
-    margin: 0 0 0.6rem;
-    font-size: 0.9rem;
+  details.drawer summary::after {
+    content: "▾";
     color: var(--muted);
+    font-size: 0.9rem;
+    transition: transform 0.15s ease;
   }
-  @media (max-width: 640px) {
+  details.drawer[open] summary::after {
+    transform: rotate(180deg);
+  }
+  .drawer-body {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .other-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.81rem;
+  }
+  .other-chip.pos {
+    border-color: rgba(25, 179, 107, 0.45);
+    background: rgba(25, 179, 107, 0.08);
+  }
+  .win-row {
+    padding: 0.42rem 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .win-row:hover {
+    background: rgba(79, 134, 223, 0.12);
+  }
+  .win-row.active {
+    background: rgba(79, 134, 223, 0.2);
+    border-left: 3px solid var(--blue);
+  }
+  @media (max-width: 680px) {
     .source-row {
       grid-template-columns: 74px 1fr 50px 24px auto;
       gap: 0.45rem;
@@ -452,7 +575,7 @@
   <header>
     <div>
       <h1>Derin Öğrenme Tabanlı Çoklu Enstrüman ve Vokal Tespiti</h1>
-      <p class="lead">İster bilgisayarından bir <b>MP3 / WAV / OGG</b> şarkı yükle, ister aşağıdaki <b>resmî OpenMIC test kesitlerinden</b> birine tıklayarak <b>2D CNN, BiLSTM ve BiRNN</b> modellerini canlı karşılaştır.</p>
+      <p class="lead">İster bilgisayarından bir <b>MP3 / WAV / OGG</b> şarkı yükle, ister aşağıdaki <b>resmî OpenMIC test kesitlerinden</b> birine tıklayarak <b>Güncel (4 Sınıf), Eski (1. Nesil 20 Sınıf) ve Yeni Mimari 20 Sınıf</b> modellerini canlı karşılaştır.</p>
     </div>
     <div class="server-badge" id="serverBadge">
       <span class="dot"></span>
@@ -465,7 +588,7 @@
       <div class="upload-icon">♪</div>
       <div>
         <p class="upload-title" id="uploadTitle">Ses Dosyası Yükle veya Sürükle Bırak (MP3, WAV, OGG, FLAC)</p>
-        <p class="upload-sub" id="uploadSub">Şarkı 10 saniyelik pencerelere bölünür ve CNN, LSTM, RNN modelleriyle aynı anda analiz edilir.</p>
+        <p class="upload-sub" id="uploadSub">Şarkı 10 saniyelik pencerelere bölünür; Güncel (4c), Eski (old/20c) ve Deneysel (try/20c) modellerle aynı anda analiz edilir.</p>
       </div>
     </div>
     <div class="upload-actions">
@@ -481,7 +604,14 @@
       <button class="model-btn" data-model="RNN">BiRNN (Test F1: %87.1)</button>
       <button class="model-btn" data-model="VGGish" id="vggBtn">VGGish Referans (Val F1: %92.8)</button>
     </div>
-    <div class="metric-pill" id="modelSummary">Seçili model: <b>openMicCnn4cBest.pt</b> · mAP: <b>0.9671</b> · AUC: <b>0.9489</b></div>
+    <div class="edition-group">
+      <label for="editionSelect">Model Nesli:</label>
+      <select id="editionSelect" class="edition-select">
+        <option value="current">★ Güncel 4 Odak Sınıf (Normalize + pos_weight)</option>
+        <option value="old">Eski 1. Nesil 20 Sınıf (old/ · Ham dB)</option>
+        <option value="try">Deneysel 20 Sınıf (try/ · Yeni Mimari Maskeli)</option>
+      </select>
+    </div>
   </div>
 
   <div class="clip-tabs" id="clipTabs"></div>
@@ -495,10 +625,22 @@
           <p class="song-sub" id="songSub">-</p>
         </div>
       </div>
+      <div class="metric-pill" id="modelSummary">Seçili model: <b>openMicCnn4cBest.pt</b></div>
     </div>
 
     <audio id="audioPlayer" controls preload="metadata"></audio>
-    <div class="waveform" id="waveform" title="Şarkı konumuna gitmek için tıkla"></div>
+    <div class="waveform" id="waveform" title="Tıkla veya fareyle sürükleyerek istediğin zaman aralığını seç"></div>
+
+    <div class="range-bar">
+      <div class="range-controls">
+        <span><b>Dinleme & Analiz Aralığı:</b></span>
+        <label>Başlangıç (sn) <input type="number" id="rangeStart" min="0" step="0.5" value="0"></label>
+        <label>Bitiş (sn) <input type="number" id="rangeEnd" min="0.5" step="0.5" value="10"></label>
+        <button class="btn-secondary" id="applyRangeBtn">Aralığı Seç & Dinle</button>
+        <button class="btn-secondary" id="resetRangeBtn">Kaydın Tamamı</button>
+      </div>
+      <span id="rangeScopeText" style="color:var(--muted)">Kaydın tamamı · 75. yüzdelik skor</span>
+    </div>
 
     <div class="section-title">
       <div>Tespit edilen ses kaynakları</div>
@@ -506,42 +648,119 @@
     </div>
     <div id="barsContainer"></div>
 
-    <table class="compare-table">
-      <thead>
-        <tr id="compareHeader">
-          <th>Kaynak</th>
-          <th>Gerçek Etiket</th>
-          <th>2D CNN</th>
-          <th>BiLSTM</th>
-          <th>BiRNN</th>
-          <th>VGGish</th>
-        </tr>
-      </thead>
-      <tbody id="compareBody"></tbody>
-    </table>
+    <details class="drawer" open>
+      <summary><span>Tüm Modellerin Karşılaştırma Tablosu (Güncel 4 Sınıf vs. Eski 1. Nesil 20 Sınıf)</span></summary>
+      <div class="drawer-body">
+        <div style="overflow-x:auto">
+          <table class="compare-table">
+            <thead>
+              <tr id="compareHeader"></tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
 
-    <div class="timeline-box" id="timelineBox">
-      <h3>10 Saniyelik Pencere Zaman Çizelgesi (<span id="timelineModelName">CNN</span>)</h3>
-      <div id="timelineContent"></div>
-    </div>
+    <details class="drawer" id="timelineDrawer">
+      <summary><span>10 Saniyelik Pencere Zaman Çizelgesi (Satıra tıklayarak o pencereyi dinle)</span></summary>
+      <div class="drawer-body" id="timelineContent" style="padding-top:0.6rem"></div>
+    </details>
+
+    <details class="drawer" id="otherDrawer">
+      <summary><span>20 Sınıflı Modellerin Diğer 16 Enstrüman Tahminleri (Eski vs. Yeni Mimari 20 Sınıf)</span></summary>
+      <div class="drawer-body">
+        <p style="font-size:0.8rem;color:var(--muted);margin:0.6rem 0">Eski 1. nesil model (ham dB) çoğu kesitte çok sayıda yanlış pozitif üretirken, yeni mimariyle eğitilen 20 sınıflı model (`try/`) diğer 16 enstrümanı da dengeli eşiklerle ayırt eder.</p>
+        <div class="other-grid" id="otherGrid"></div>
+      </div>
+    </details>
+
+    <details class="drawer">
+      <summary><span>Mimari ve Eğitim Süreci Bilgi Kartı (4 Eğitim Kategorisi Özeti)</span></summary>
+      <div class="drawer-body">
+        <table class="compare-table" style="margin-top:0.75rem">
+          <thead>
+            <tr>
+              <th>Eğitim Kategorisi</th>
+              <th>Etiket ve Kayıp Kuralı</th>
+              <th>CNN Test F1 (4 Sınıf)</th>
+              <th>LSTM Test F1</th>
+              <th>RNN Test F1</th>
+              <th>Temel Bulgu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>★ Güncel 4 Odak Sınıf (Ana Model)</td>
+              <td>Y_mask Maskeli + (x−μ)/σ + pos_weight</td>
+              <td style="color:#3dd68c;font-weight:700">0.9133 (mAP 0.967)</td>
+              <td style="color:#3dd68c;font-weight:700">0.8772</td>
+              <td style="color:#3dd68c;font-weight:700">0.8706</td>
+              <td>En yüksek F1 ve gerçek şarkılarda en dengeli karar</td>
+            </tr>
+            <tr>
+              <td>Deneysel 20 Sınıf (try/ · Yeni Mimari)</td>
+              <td>Y_mask Maskeli + (x−μ)/σ + pos_weight (12.006 kesit)</td>
+              <td style="color:#3dd68c;font-weight:700">0.9141 (20c: 0.744)</td>
+              <td>0.8610 (20c: 0.691)</td>
+              <td>0.8521 (20c: 0.684)</td>
+              <td>12.006 kesitin tamamını kullanır; CNN'de 0.9141 F1 sağlar</td>
+            </tr>
+            <tr>
+              <td>Eski 1. Nesil 20 Sınıf (old/ · Baseline)</td>
+              <td>Y_mask Maskeli · Ham dB (Normalizasyonsuz)</td>
+              <td>0.8981 (20c: 0.706)</td>
+              <td>0.8725 (20c: 0.680)</td>
+              <td>0.8691 (20c: 0.674)</td>
+              <td>Normalizasyon ve pos_weight yok; yüksek yanlış alarm (FP)</td>
+            </tr>
+            <tr>
+              <td>Bilinmeyen = Yok (0) Deneyi (Ablasyon)</td>
+              <td>Etiketsiz = 0 · pos_weight=17.5 · Eşik=0.75</td>
+              <td>0.8548 – 0.8714</td>
+              <td>0.7151 – 0.7584</td>
+              <td>0.7580 – 0.7918</td>
+              <td>Yanlış alarmları sıfırlar ama gerçek gitarların %30'unu kaçırır</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
   </div>
 </div>
 
 <script>
-const PRESET_CLIPS = [{"key": "003904_138240", "category": "Akustik Gitar", "subtitle": "Gitar VAR · Keman YOK · Vokal YOK", "artist": "Michael Chapman", "title": "Sometimes", "license": "CC", "file": "003904_138240.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/003904_138240.ogg", "audioRelative": "../dataset/openmic-2018/audio/003/003904_138240.ogg", "bars": [0.12, 0.52, 0.396, 0.292, 0.372, 0.359, 0.407, 0.369, 0.545, 0.548, 0.535, 0.58, 0.642, 0.577, 0.67, 0.829, 0.356, 0.677, 0.451, 0.206, 0.556, 0.473, 0.412, 0.552, 0.343, 0.564, 0.542, 0.257, 0.549, 0.342, 0.464, 0.521, 0.41, 0.377, 0.79, 0.573, 0.58, 0.368, 0.351, 0.755, 0.576, 0.532, 1.0, 0.599, 0.528, 0.498, 0.579, 0.567, 0.347, 0.391, 0.436, 0.306, 0.48, 0.457, 0.487, 0.909, 0.853, 0.474, 0.718, 0.47, 0.625, 0.44, 0.389, 0.781, 0.787, 0.43, 0.562, 0.428, 0.42, 0.46, 0.471, 0.659], "truth": {"guitar": "VAR", "piano": "Bilinmiyor", "violin": "YOK", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 99.8, "threshold": 53.9, "present": true}, "piano": {"percent": 1.3, "threshold": 51.0, "present": false}, "violin": {"percent": 8.3, "threshold": 50.6, "present": false}, "voice": {"percent": 0.3, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 99.6, "threshold": 37.0, "present": true}, "piano": {"percent": 3.3, "threshold": 43.5, "present": false}, "violin": {"percent": 8.7, "threshold": 35.8, "present": false}, "voice": {"percent": 12.7, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 97.7, "threshold": 40.3, "present": true}, "piano": {"percent": 65.7, "threshold": 50.5, "present": true}, "violin": {"percent": 22.0, "threshold": 42.1, "present": false}, "voice": {"percent": 1.0, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 99.5, "threshold": 50.0, "present": true}, "piano": {"percent": 2.3, "threshold": 50.0, "present": false}, "violin": {"percent": 0.6, "threshold": 50.0, "present": false}, "voice": {"percent": 0.1, "threshold": 50.0, "present": false}}}}, {"key": "065662_19200", "category": "Solo Piyano (Bach Goldberg)", "subtitle": "Piyano VAR · Gitar YOK · Vokal YOK", "artist": "Kimiko Ishizaka", "title": "Variatio 20 a 2 Clav.", "license": "CC", "file": "065662_19200.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/065662_19200.ogg", "audioRelative": "../dataset/openmic-2018/audio/065/065662_19200.ogg", "bars": [0.26, 0.337, 0.395, 0.389, 0.771, 0.611, 0.61, 0.466, 0.286, 0.494, 0.353, 0.491, 0.28, 0.393, 0.281, 0.269, 0.45, 0.54, 0.481, 0.356, 0.321, 0.241, 0.305, 0.403, 0.315, 0.354, 0.472, 0.447, 0.376, 0.434, 0.922, 0.639, 0.562, 0.513, 0.372, 0.555, 0.562, 0.483, 0.703, 0.86, 0.423, 0.431, 0.454, 0.404, 0.512, 0.598, 0.931, 0.54, 0.619, 0.728, 0.606, 0.547, 0.649, 0.663, 0.537, 0.492, 0.378, 0.388, 0.514, 1.0, 0.84, 0.586, 0.455, 0.379, 0.512, 0.588, 0.559, 0.496, 0.676, 0.586, 0.619, 0.735], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "Bilinmiyor", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 4.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.4, "threshold": 51.0, "present": true}, "violin": {"percent": 8.7, "threshold": 50.6, "present": false}, "voice": {"percent": 0.1, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 4.7, "threshold": 37.0, "present": false}, "piano": {"percent": 99.7, "threshold": 43.5, "present": true}, "violin": {"percent": 59.8, "threshold": 35.8, "present": true}, "voice": {"percent": 1.0, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 4.9, "threshold": 40.3, "present": false}, "piano": {"percent": 98.9, "threshold": 50.5, "present": true}, "violin": {"percent": 40.3, "threshold": 42.1, "present": false}, "voice": {"percent": 6.0, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.1, "threshold": 50.0, "present": false}, "piano": {"percent": 99.6, "threshold": 50.0, "present": true}, "violin": {"percent": 3.6, "threshold": 50.0, "present": false}, "voice": {"percent": 0.7, "threshold": 50.0, "present": false}}}}, {"key": "153477_80640", "category": "Polifonik Vokal Koro", "subtitle": "Vokal VAR · Gitar YOK · Piyano YOK · Keman YOK", "artist": "Svitanya", "title": "I Dumaj Zlato", "license": "CC", "file": "153477_80640.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/153477_80640.ogg", "audioRelative": "../dataset/openmic-2018/audio/153/153477_80640.ogg", "bars": [0.269, 0.384, 0.42, 0.304, 0.283, 0.385, 0.343, 0.336, 0.365, 0.343, 0.416, 0.465, 0.611, 0.497, 0.577, 0.38, 0.431, 0.489, 0.54, 0.492, 0.571, 0.473, 0.483, 0.534, 0.536, 0.522, 0.599, 0.422, 0.442, 0.372, 0.464, 0.415, 0.415, 0.421, 0.416, 0.395, 0.364, 0.26, 0.229, 0.207, 0.197, 0.296, 0.366, 0.374, 0.277, 0.66, 0.69, 0.419, 0.435, 0.316, 0.499, 0.485, 0.41, 0.702, 1.0, 0.534, 0.243, 0.322, 0.395, 0.404, 0.224, 0.28, 0.369, 0.44, 0.464, 0.582, 0.503, 0.458, 0.468, 0.528, 0.561, 0.408], "truth": {"guitar": "YOK", "piano": "YOK", "violin": "YOK", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 1.2, "threshold": 53.9, "present": false}, "piano": {"percent": 0.5, "threshold": 51.0, "present": false}, "violin": {"percent": 28.8, "threshold": 50.6, "present": false}, "voice": {"percent": 99.5, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 2.0, "threshold": 37.0, "present": false}, "piano": {"percent": 9.3, "threshold": 43.5, "present": false}, "violin": {"percent": 75.2, "threshold": 35.8, "present": true}, "voice": {"percent": 99.4, "threshold": 52.4, "present": true}}, "RNN": {"guitar": {"percent": 3.9, "threshold": 40.3, "present": false}, "piano": {"percent": 1.8, "threshold": 50.5, "present": false}, "violin": {"percent": 57.6, "threshold": 42.1, "present": true}, "voice": {"percent": 97.0, "threshold": 48.5, "present": true}}, "VGGish": {"guitar": {"percent": 4.1, "threshold": 50.0, "present": false}, "piano": {"percent": 0.5, "threshold": 50.0, "present": false}, "violin": {"percent": 4.3, "threshold": 50.0, "present": false}, "voice": {"percent": 99.6, "threshold": 50.0, "present": true}}}}, {"key": "028863_15360", "category": "Keman", "subtitle": "Keman VAR · Gitar YOK · Vokal YOK", "artist": "Mr. Kindhoover", "title": "aspiration", "license": "CC", "file": "028863_15360.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/028863_15360.ogg", "audioRelative": "../dataset/openmic-2018/audio/028/028863_15360.ogg", "bars": [0.395, 0.324, 0.264, 0.412, 0.323, 0.295, 0.305, 0.632, 0.794, 0.825, 0.452, 0.283, 0.495, 0.408, 0.257, 0.233, 0.229, 0.225, 0.323, 0.368, 0.246, 0.488, 0.417, 0.237, 0.395, 0.252, 1.0, 0.545, 0.349, 0.476, 0.419, 0.289, 0.253, 0.191, 0.239, 0.202, 0.456, 0.247, 0.483, 0.421, 0.248, 0.399, 0.12, 0.918, 0.52, 0.427, 0.379, 0.318, 0.265, 0.421, 0.42, 0.292, 0.277, 0.4, 0.629, 0.538, 0.833, 0.316, 0.39, 0.335, 0.234, 0.254, 0.666, 0.776, 0.415, 0.72, 0.271, 0.402, 0.287, 0.2, 0.242, 0.226], "truth": {"guitar": "YOK", "piano": "Bilinmiyor", "violin": "VAR", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 0.1, "threshold": 53.9, "present": false}, "piano": {"percent": 38.3, "threshold": 51.0, "present": false}, "violin": {"percent": 97.8, "threshold": 50.6, "present": true}, "voice": {"percent": 0.0, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 5.3, "threshold": 37.0, "present": false}, "piano": {"percent": 76.8, "threshold": 43.5, "present": true}, "violin": {"percent": 93.3, "threshold": 35.8, "present": true}, "voice": {"percent": 0.2, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.6, "threshold": 40.3, "present": false}, "piano": {"percent": 76.5, "threshold": 50.5, "present": true}, "violin": {"percent": 83.8, "threshold": 42.1, "present": true}, "voice": {"percent": 8.2, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.7, "threshold": 50.0, "present": false}, "piano": {"percent": 5.8, "threshold": 50.0, "present": false}, "violin": {"percent": 99.7, "threshold": 50.0, "present": true}, "voice": {"percent": 8.5, "threshold": 50.0, "present": false}}}}, {"key": "088703_157440", "category": "Gitar + Vokal", "subtitle": "Gitar VAR · Vokal VAR · Piyano YOK", "artist": "Jared C. Balogh", "title": "CHASING A DRAGON WITH HYPER EYES AND PREMEDITATED INSANITY", "license": "CC", "file": "088703_157440.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/088703_157440.ogg", "audioRelative": "../dataset/openmic-2018/audio/088/088703_157440.ogg", "bars": [0.8, 0.776, 0.828, 0.763, 0.779, 0.818, 0.803, 0.772, 0.777, 0.704, 0.793, 0.818, 0.882, 0.878, 0.79, 0.805, 0.752, 0.779, 0.873, 0.85, 0.782, 0.92, 0.753, 0.793, 0.889, 0.803, 0.721, 0.758, 0.79, 0.812, 0.932, 0.869, 0.763, 0.755, 0.748, 0.864, 0.913, 0.783, 1.0, 0.864, 0.959, 0.81, 0.978, 0.744, 0.759, 0.796, 0.787, 0.854, 0.866, 0.869, 0.844, 0.834, 0.771, 0.775, 0.803, 0.843, 0.779, 0.847, 0.809, 0.913, 0.982, 0.883, 0.879, 0.775, 0.79, 0.789, 0.796, 0.89, 0.959, 0.901, 0.859, 0.819], "truth": {"guitar": "VAR", "piano": "YOK", "violin": "Bilinmiyor", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 82.3, "threshold": 53.9, "present": true}, "piano": {"percent": 1.1, "threshold": 51.0, "present": false}, "violin": {"percent": 33.4, "threshold": 50.6, "present": false}, "voice": {"percent": 80.7, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 97.5, "threshold": 37.0, "present": true}, "piano": {"percent": 3.5, "threshold": 43.5, "present": false}, "violin": {"percent": 2.1, "threshold": 35.8, "present": false}, "voice": {"percent": 11.1, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 91.0, "threshold": 40.3, "present": true}, "piano": {"percent": 1.4, "threshold": 50.5, "present": false}, "violin": {"percent": 32.1, "threshold": 42.1, "present": false}, "voice": {"percent": 43.6, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 98.8, "threshold": 50.0, "present": true}, "piano": {"percent": 1.2, "threshold": 50.0, "present": false}, "violin": {"percent": 2.7, "threshold": 50.0, "present": false}, "voice": {"percent": 97.8, "threshold": 50.0, "present": true}}}}, {"key": "026913_211200", "category": "Keman + Vokal", "subtitle": "Keman VAR · Vokal VAR · Gitar YOK", "artist": "Ergo Phizmiz & Cozy Ray and the Hopping Gethsemanes", "title": "Pogogiff", "license": "CC", "file": "026913_211200.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/026913_211200.ogg", "audioRelative": "../dataset/openmic-2018/audio/026/026913_211200.ogg", "bars": [0.534, 0.442, 0.563, 0.607, 0.799, 0.606, 0.527, 0.71, 0.686, 0.651, 0.653, 0.714, 0.555, 0.525, 0.725, 0.656, 0.592, 0.594, 0.641, 0.632, 0.501, 0.453, 0.483, 0.449, 0.721, 0.836, 0.652, 0.591, 0.713, 0.898, 0.711, 0.473, 1.0, 0.927, 0.679, 0.868, 0.921, 0.739, 0.803, 0.768, 0.827, 0.911, 0.524, 0.903, 0.711, 0.671, 0.604, 0.855, 0.777, 0.674, 0.844, 0.777, 0.72, 0.674, 0.762, 0.718, 0.62, 0.805, 0.801, 0.65, 0.519, 0.733, 0.734, 0.604, 0.621, 0.676, 0.707, 0.868, 0.927, 0.822, 0.777, 0.604], "truth": {"guitar": "YOK", "piano": "Bilinmiyor", "violin": "VAR", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 3.7, "threshold": 53.9, "present": false}, "piano": {"percent": 47.2, "threshold": 51.0, "present": false}, "violin": {"percent": 80.4, "threshold": 50.6, "present": true}, "voice": {"percent": 98.0, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 35.3, "threshold": 37.0, "present": false}, "piano": {"percent": 44.3, "threshold": 43.5, "present": true}, "violin": {"percent": 74.4, "threshold": 35.8, "present": true}, "voice": {"percent": 92.3, "threshold": 52.4, "present": true}}, "RNN": {"guitar": {"percent": 15.6, "threshold": 40.3, "present": false}, "piano": {"percent": 88.9, "threshold": 50.5, "present": true}, "violin": {"percent": 47.7, "threshold": 42.1, "present": true}, "voice": {"percent": 20.7, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.8, "threshold": 50.0, "present": false}, "piano": {"percent": 6.4, "threshold": 50.0, "present": false}, "violin": {"percent": 4.0, "threshold": 50.0, "present": false}, "voice": {"percent": 95.6, "threshold": 50.0, "present": true}}}}, {"key": "053929_184320", "category": "Piyano + Keman", "subtitle": "Piyano VAR · Keman VAR · Gitar YOK", "artist": "Jared C. Balogh", "title": "ROSE", "license": "CC", "file": "053929_184320.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/053929_184320.ogg", "audioRelative": "../dataset/openmic-2018/audio/053/053929_184320.ogg", "bars": [0.549, 0.568, 0.888, 0.691, 0.591, 0.515, 0.38, 0.181, 0.156, 0.154, 0.204, 0.12, 0.386, 0.531, 0.395, 0.57, 0.496, 0.656, 0.623, 0.338, 0.159, 0.289, 0.2, 0.502, 0.474, 0.519, 0.609, 0.671, 1.0, 0.764, 0.748, 0.547, 0.755, 0.393, 0.619, 0.744, 0.491, 0.372, 0.668, 0.803, 0.564, 0.718, 0.682, 0.807, 0.581, 0.392, 0.162, 0.12, 0.12, 0.12, 0.12, 0.338, 0.576, 0.648, 0.862, 0.672, 0.576, 0.507, 0.334, 0.187, 0.147, 0.152, 0.183, 0.12, 0.421, 0.466, 0.425, 0.579, 0.558, 0.66, 0.639, 0.332], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "VAR", "voice": "Bilinmiyor"}, "predictions": {"CNN": {"guitar": {"percent": 0.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.8, "threshold": 51.0, "present": true}, "violin": {"percent": 31.5, "threshold": 50.6, "present": false}, "voice": {"percent": 0.0, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 3.9, "threshold": 37.0, "present": false}, "piano": {"percent": 98.9, "threshold": 43.5, "present": true}, "violin": {"percent": 67.0, "threshold": 35.8, "present": true}, "voice": {"percent": 1.5, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.6, "threshold": 40.3, "present": false}, "piano": {"percent": 98.9, "threshold": 50.5, "present": true}, "violin": {"percent": 53.4, "threshold": 42.1, "present": true}, "voice": {"percent": 6.6, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.7, "threshold": 50.0, "present": false}, "piano": {"percent": 99.4, "threshold": 50.0, "present": true}, "violin": {"percent": 82.0, "threshold": 50.0, "present": true}, "voice": {"percent": 2.5, "threshold": 50.0, "present": false}}}}, {"key": "091495_57600", "category": "Piyano + Keman (4 sınıf etiketli)", "subtitle": "Piyano VAR · Keman VAR · Gitar YOK · Vokal YOK", "artist": "Jared C. Balogh", "title": "Shadow Boxing", "license": "CC", "file": "091495_57600.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/091495_57600.ogg", "audioRelative": "../dataset/openmic-2018/audio/091/091495_57600.ogg", "bars": [0.649, 0.652, 0.641, 0.583, 0.609, 0.689, 0.643, 0.675, 0.615, 0.661, 0.609, 0.671, 0.567, 0.765, 0.732, 0.605, 0.761, 0.711, 0.799, 0.779, 0.823, 0.837, 0.85, 0.788, 0.785, 0.782, 0.841, 0.786, 0.746, 0.914, 0.888, 0.827, 0.662, 0.725, 0.656, 0.751, 0.648, 0.724, 0.651, 0.718, 0.711, 0.683, 0.734, 0.667, 0.668, 0.682, 0.645, 0.585, 0.753, 0.632, 0.726, 0.704, 0.686, 0.765, 0.695, 0.652, 0.764, 0.878, 0.801, 0.835, 0.784, 0.897, 0.939, 1.0, 0.892, 0.913, 0.758, 0.666, 0.735, 0.707, 0.695, 0.674], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "VAR", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 9.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.4, "threshold": 51.0, "present": true}, "violin": {"percent": 35.0, "threshold": 50.6, "present": false}, "voice": {"percent": 4.9, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 5.7, "threshold": 37.0, "present": false}, "piano": {"percent": 99.6, "threshold": 43.5, "present": true}, "violin": {"percent": 39.5, "threshold": 35.8, "present": true}, "voice": {"percent": 3.8, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.5, "threshold": 40.3, "present": false}, "piano": {"percent": 99.0, "threshold": 50.5, "present": true}, "violin": {"percent": 23.2, "threshold": 42.1, "present": false}, "voice": {"percent": 5.7, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 2.9, "threshold": 50.0, "present": false}, "piano": {"percent": 96.4, "threshold": 50.0, "present": true}, "violin": {"percent": 11.7, "threshold": 50.0, "present": false}, "voice": {"percent": 2.9, "threshold": 50.0, "present": false}}}}];
+const PRESET_CLIPS = [{"key": "003904_138240", "category": "Akustik Gitar", "subtitle": "Gitar VAR · Keman YOK · Vokal YOK", "artist": "Michael Chapman", "title": "Sometimes", "license": "CC", "file": "003904_138240.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/003904_138240.ogg", "audioRelative": "../dataset/openmic-2018/audio/003/003904_138240.ogg", "bars": [0.12, 0.52, 0.396, 0.292, 0.371, 0.359, 0.407, 0.369, 0.544, 0.548, 0.535, 0.58, 0.642, 0.577, 0.669, 0.829, 0.353, 0.677, 0.451, 0.207, 0.556, 0.473, 0.411, 0.551, 0.342, 0.574, 0.531, 0.257, 0.55, 0.341, 0.463, 0.521, 0.409, 0.385, 0.786, 0.574, 0.579, 0.367, 0.351, 0.755, 0.579, 0.529, 1.0, 0.598, 0.529, 0.497, 0.58, 0.566, 0.347, 0.391, 0.436, 0.306, 0.48, 0.457, 0.487, 0.91, 0.85, 0.475, 0.717, 0.47, 0.627, 0.437, 0.39, 0.783, 0.784, 0.429, 0.562, 0.427, 0.42, 0.46, 0.471, 0.659], "truth": {"guitar": "VAR", "piano": "Bilinmiyor", "violin": "YOK", "voice": "YOK"}, "truthAll": {"drums": "YOK", "guitar": "VAR", "violin": "YOK", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 99.8, "threshold": 53.9, "present": true}, "piano": {"percent": 1.3, "threshold": 51.0, "present": false}, "violin": {"percent": 8.3, "threshold": 50.6, "present": false}, "voice": {"percent": 0.3, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 99.6, "threshold": 37.0, "present": true}, "piano": {"percent": 3.3, "threshold": 43.5, "present": false}, "violin": {"percent": 8.7, "threshold": 35.8, "present": false}, "voice": {"percent": 12.7, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 97.7, "threshold": 40.3, "present": true}, "piano": {"percent": 65.7, "threshold": 50.5, "present": true}, "violin": {"percent": 22.0, "threshold": 42.1, "present": false}, "voice": {"percent": 1.0, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 99.5, "threshold": 50.0, "present": true}, "piano": {"percent": 2.3, "threshold": 50.0, "present": false}, "violin": {"percent": 0.6, "threshold": 50.0, "present": false}, "voice": {"percent": 0.1, "threshold": 50.0, "present": false}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 99.8, "piano": 1.3, "violin": 8.3, "voice": 0.3}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 99.6, "piano": 3.3, "violin": 8.7, "voice": 12.7}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 97.7, "piano": 65.7, "violin": 22.0, "voice": 1.0}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 49.4, "threshold": 50.0, "present": false}, "banjo": {"percent": 66.4, "threshold": 50.0, "present": true}, "bass": {"percent": 36.8, "threshold": 50.0, "present": false}, "cello": {"percent": 70.8, "threshold": 50.0, "present": true}, "clarinet": {"percent": 51.9, "threshold": 50.0, "present": true}, "cymbals": {"percent": 9.4, "threshold": 50.0, "present": false}, "drums": {"percent": 5.2, "threshold": 50.0, "present": false}, "flute": {"percent": 36.5, "threshold": 50.0, "present": false}, "guitar": {"percent": 97.6, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 34.1, "threshold": 50.0, "present": false}, "mandolin": {"percent": 60.0, "threshold": 50.0, "present": true}, "organ": {"percent": 5.7, "threshold": 50.0, "present": false}, "piano": {"percent": 46.2, "threshold": 50.0, "present": false}, "saxophone": {"percent": 40.5, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 12.3, "threshold": 50.0, "present": false}, "trombone": {"percent": 33.4, "threshold": 50.0, "present": false}, "trumpet": {"percent": 37.9, "threshold": 50.0, "present": false}, "ukulele": {"percent": 50.7, "threshold": 50.0, "present": true}, "violin": {"percent": 54.8, "threshold": 50.0, "present": true}, "voice": {"percent": 25.4, "threshold": 50.0, "present": false}}, "LSTM": {"accordion": {"percent": 22.6, "threshold": 50.0, "present": false}, "banjo": {"percent": 81.6, "threshold": 50.0, "present": true}, "bass": {"percent": 39.8, "threshold": 50.0, "present": false}, "cello": {"percent": 69.8, "threshold": 50.0, "present": true}, "clarinet": {"percent": 42.2, "threshold": 50.0, "present": false}, "cymbals": {"percent": 10.9, "threshold": 50.0, "present": false}, "drums": {"percent": 39.4, "threshold": 50.0, "present": false}, "flute": {"percent": 16.5, "threshold": 50.0, "present": false}, "guitar": {"percent": 99.9, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 12.5, "threshold": 50.0, "present": false}, "mandolin": {"percent": 69.8, "threshold": 50.0, "present": true}, "organ": {"percent": 0.8, "threshold": 50.0, "present": false}, "piano": {"percent": 16.4, "threshold": 50.0, "present": false}, "saxophone": {"percent": 16.1, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 4.2, "threshold": 50.0, "present": false}, "trombone": {"percent": 17.7, "threshold": 50.0, "present": false}, "trumpet": {"percent": 28.3, "threshold": 50.0, "present": false}, "ukulele": {"percent": 46.4, "threshold": 50.0, "present": false}, "violin": {"percent": 29.6, "threshold": 50.0, "present": false}, "voice": {"percent": 67.4, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 22.3, "threshold": 50.0, "present": false}, "banjo": {"percent": 44.3, "threshold": 50.0, "present": false}, "bass": {"percent": 52.4, "threshold": 50.0, "present": true}, "cello": {"percent": 64.4, "threshold": 50.0, "present": true}, "clarinet": {"percent": 57.3, "threshold": 50.0, "present": true}, "cymbals": {"percent": 17.3, "threshold": 50.0, "present": false}, "drums": {"percent": 43.7, "threshold": 50.0, "present": false}, "flute": {"percent": 25.9, "threshold": 50.0, "present": false}, "guitar": {"percent": 98.6, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 36.5, "threshold": 50.0, "present": false}, "mandolin": {"percent": 40.9, "threshold": 50.0, "present": false}, "organ": {"percent": 26.0, "threshold": 50.0, "present": false}, "piano": {"percent": 20.4, "threshold": 50.0, "present": false}, "saxophone": {"percent": 54.2, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 19.4, "threshold": 50.0, "present": false}, "trombone": {"percent": 29.2, "threshold": 50.0, "present": false}, "trumpet": {"percent": 34.0, "threshold": 50.0, "present": false}, "ukulele": {"percent": 35.0, "threshold": 50.0, "present": false}, "violin": {"percent": 62.9, "threshold": 50.0, "present": true}, "voice": {"percent": 64.6, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 49.4, "banjo": 66.4, "bass": 36.8, "cello": 70.8, "clarinet": 51.9, "cymbals": 9.4, "drums": 5.2, "flute": 36.5, "guitar": 97.6, "mallet_percussion": 34.1, "mandolin": 60.0, "organ": 5.7, "piano": 46.2, "saxophone": 40.5, "synthesizer": 12.3, "trombone": 33.4, "trumpet": 37.9, "ukulele": 50.7, "violin": 54.8, "voice": 25.4}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 22.6, "banjo": 81.6, "bass": 39.8, "cello": 69.8, "clarinet": 42.2, "cymbals": 10.9, "drums": 39.4, "flute": 16.5, "guitar": 99.9, "mallet_percussion": 12.5, "mandolin": 69.8, "organ": 0.8, "piano": 16.4, "saxophone": 16.1, "synthesizer": 4.2, "trombone": 17.7, "trumpet": 28.3, "ukulele": 46.4, "violin": 29.6, "voice": 67.4}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 22.3, "banjo": 44.3, "bass": 52.4, "cello": 64.4, "clarinet": 57.3, "cymbals": 17.3, "drums": 43.7, "flute": 25.9, "guitar": 98.6, "mallet_percussion": 36.5, "mandolin": 40.9, "organ": 26.0, "piano": 20.4, "saxophone": 54.2, "synthesizer": 19.4, "trombone": 29.2, "trumpet": 34.0, "ukulele": 35.0, "violin": 62.9, "voice": 64.6}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 49.0, "threshold": 48.3, "present": true}, "banjo": {"percent": 80.5, "threshold": 54.4, "present": true}, "bass": {"percent": 23.4, "threshold": 45.2, "present": false}, "cello": {"percent": 26.1, "threshold": 47.2, "present": false}, "clarinet": {"percent": 11.1, "threshold": 58.5, "present": false}, "cymbals": {"percent": 0.4, "threshold": 50.4, "present": false}, "drums": {"percent": 0.1, "threshold": 47.9, "present": false}, "flute": {"percent": 6.2, "threshold": 54.9, "present": false}, "guitar": {"percent": 99.4, "threshold": 35.1, "present": true}, "mallet_percussion": {"percent": 3.1, "threshold": 38.4, "present": false}, "mandolin": {"percent": 70.7, "threshold": 65.9, "present": true}, "organ": {"percent": 2.3, "threshold": 36.3, "present": false}, "piano": {"percent": 1.8, "threshold": 38.2, "present": false}, "saxophone": {"percent": 1.6, "threshold": 45.4, "present": false}, "synthesizer": {"percent": 1.7, "threshold": 35.8, "present": false}, "trombone": {"percent": 0.9, "threshold": 57.0, "present": false}, "trumpet": {"percent": 0.7, "threshold": 40.0, "present": false}, "ukulele": {"percent": 74.1, "threshold": 70.9, "present": true}, "violin": {"percent": 9.9, "threshold": 37.1, "present": false}, "voice": {"percent": 7.2, "threshold": 63.1, "present": false}}, "LSTM": {"accordion": {"percent": 52.3, "threshold": 58.9, "present": false}, "banjo": {"percent": 60.1, "threshold": 42.6, "present": true}, "bass": {"percent": 62.2, "threshold": 53.9, "present": true}, "cello": {"percent": 75.4, "threshold": 51.7, "present": true}, "clarinet": {"percent": 75.9, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.2, "threshold": 42.6, "present": false}, "drums": {"percent": 0.4, "threshold": 35.4, "present": false}, "flute": {"percent": 5.2, "threshold": 37.5, "present": false}, "guitar": {"percent": 99.9, "threshold": 38.3, "present": true}, "mallet_percussion": {"percent": 2.0, "threshold": 50.7, "present": false}, "mandolin": {"percent": 58.1, "threshold": 36.3, "present": true}, "organ": {"percent": 6.3, "threshold": 44.3, "present": false}, "piano": {"percent": 2.8, "threshold": 56.2, "present": false}, "saxophone": {"percent": 15.5, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 1.1, "threshold": 38.3, "present": false}, "trombone": {"percent": 2.6, "threshold": 54.2, "present": false}, "trumpet": {"percent": 2.3, "threshold": 42.6, "present": false}, "ukulele": {"percent": 72.5, "threshold": 60.6, "present": true}, "violin": {"percent": 12.5, "threshold": 64.5, "present": false}, "voice": {"percent": 9.2, "threshold": 35.6, "present": false}}, "RNN": {"accordion": {"percent": 48.8, "threshold": 52.1, "present": false}, "banjo": {"percent": 33.9, "threshold": 70.6, "present": false}, "bass": {"percent": 51.0, "threshold": 50.2, "present": true}, "cello": {"percent": 67.4, "threshold": 50.3, "present": true}, "clarinet": {"percent": 71.7, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.2, "threshold": 37.5, "present": false}, "drums": {"percent": 0.2, "threshold": 35.4, "present": false}, "flute": {"percent": 22.1, "threshold": 51.6, "present": false}, "guitar": {"percent": 99.4, "threshold": 62.2, "present": true}, "mallet_percussion": {"percent": 12.6, "threshold": 45.6, "present": false}, "mandolin": {"percent": 46.8, "threshold": 62.4, "present": false}, "organ": {"percent": 12.3, "threshold": 38.2, "present": false}, "piano": {"percent": 11.4, "threshold": 57.6, "present": false}, "saxophone": {"percent": 18.1, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 4.2, "threshold": 35.3, "present": false}, "trombone": {"percent": 3.8, "threshold": 48.8, "present": false}, "trumpet": {"percent": 3.7, "threshold": 46.8, "present": false}, "ukulele": {"percent": 68.2, "threshold": 57.9, "present": true}, "violin": {"percent": 25.2, "threshold": 37.2, "present": false}, "voice": {"percent": 9.0, "threshold": 40.1, "present": false}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 49.0, "banjo": 80.5, "bass": 23.4, "cello": 26.1, "clarinet": 11.1, "cymbals": 0.4, "drums": 0.1, "flute": 6.2, "guitar": 99.4, "mallet_percussion": 3.1, "mandolin": 70.7, "organ": 2.3, "piano": 1.8, "saxophone": 1.6, "synthesizer": 1.7, "trombone": 0.9, "trumpet": 0.7, "ukulele": 74.1, "violin": 9.9, "voice": 7.2}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 52.3, "banjo": 60.1, "bass": 62.2, "cello": 75.4, "clarinet": 75.9, "cymbals": 0.2, "drums": 0.4, "flute": 5.2, "guitar": 99.9, "mallet_percussion": 2.0, "mandolin": 58.1, "organ": 6.3, "piano": 2.8, "saxophone": 15.5, "synthesizer": 1.1, "trombone": 2.6, "trumpet": 2.3, "ukulele": 72.5, "violin": 12.5, "voice": 9.2}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 48.8, "banjo": 33.9, "bass": 51.0, "cello": 67.4, "clarinet": 71.7, "cymbals": 0.2, "drums": 0.2, "flute": 22.1, "guitar": 99.4, "mallet_percussion": 12.6, "mandolin": 46.8, "organ": 12.3, "piano": 11.4, "saxophone": 18.1, "synthesizer": 4.2, "trombone": 3.8, "trumpet": 3.7, "ukulele": 68.2, "violin": 25.2, "voice": 9.0}}]}}, {"key": "065662_19200", "category": "Solo Piyano (Bach Goldberg)", "subtitle": "Piyano VAR · Gitar YOK · Vokal YOK", "artist": "Kimiko Ishizaka", "title": "Variatio 20 a 2 Clav.", "license": "CC", "file": "065662_19200.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/065662_19200.ogg", "audioRelative": "../dataset/openmic-2018/audio/065/065662_19200.ogg", "bars": [0.26, 0.336, 0.395, 0.389, 0.77, 0.611, 0.61, 0.466, 0.285, 0.494, 0.352, 0.491, 0.28, 0.392, 0.28, 0.269, 0.45, 0.54, 0.479, 0.356, 0.321, 0.24, 0.306, 0.403, 0.314, 0.354, 0.472, 0.447, 0.376, 0.436, 0.922, 0.639, 0.565, 0.508, 0.373, 0.557, 0.559, 0.483, 0.708, 0.857, 0.422, 0.429, 0.454, 0.403, 0.512, 0.597, 0.933, 0.536, 0.619, 0.732, 0.601, 0.547, 0.648, 0.663, 0.537, 0.492, 0.378, 0.39, 0.513, 1.0, 0.841, 0.584, 0.456, 0.378, 0.512, 0.588, 0.559, 0.495, 0.676, 0.586, 0.619, 0.735], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "Bilinmiyor", "voice": "YOK"}, "truthAll": {"drums": "YOK", "guitar": "YOK", "piano": "VAR", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 4.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.4, "threshold": 51.0, "present": true}, "violin": {"percent": 8.7, "threshold": 50.6, "present": false}, "voice": {"percent": 0.1, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 4.7, "threshold": 37.0, "present": false}, "piano": {"percent": 99.7, "threshold": 43.5, "present": true}, "violin": {"percent": 59.8, "threshold": 35.8, "present": true}, "voice": {"percent": 1.0, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 4.9, "threshold": 40.3, "present": false}, "piano": {"percent": 98.9, "threshold": 50.5, "present": true}, "violin": {"percent": 40.3, "threshold": 42.1, "present": false}, "voice": {"percent": 6.0, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.1, "threshold": 50.0, "present": false}, "piano": {"percent": 99.6, "threshold": 50.0, "present": true}, "violin": {"percent": 3.6, "threshold": 50.0, "present": false}, "voice": {"percent": 0.7, "threshold": 50.0, "present": false}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 4.1, "piano": 99.4, "violin": 8.7, "voice": 0.1}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 4.7, "piano": 99.7, "violin": 59.8, "voice": 1.0}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 4.9, "piano": 98.9, "violin": 40.3, "voice": 6.0}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 25.7, "threshold": 50.0, "present": false}, "banjo": {"percent": 31.1, "threshold": 50.0, "present": false}, "bass": {"percent": 0.9, "threshold": 50.0, "present": false}, "cello": {"percent": 80.3, "threshold": 50.0, "present": true}, "clarinet": {"percent": 38.8, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.1, "threshold": 50.0, "present": false}, "drums": {"percent": 0.0, "threshold": 50.0, "present": false}, "flute": {"percent": 41.9, "threshold": 50.0, "present": false}, "guitar": {"percent": 27.9, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 13.1, "threshold": 50.0, "present": false}, "mandolin": {"percent": 32.3, "threshold": 50.0, "present": false}, "organ": {"percent": 28.4, "threshold": 50.0, "present": false}, "piano": {"percent": 99.7, "threshold": 50.0, "present": true}, "saxophone": {"percent": 46.6, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 16.1, "threshold": 50.0, "present": false}, "trombone": {"percent": 16.2, "threshold": 50.0, "present": false}, "trumpet": {"percent": 10.8, "threshold": 50.0, "present": false}, "ukulele": {"percent": 24.2, "threshold": 50.0, "present": false}, "violin": {"percent": 76.6, "threshold": 50.0, "present": true}, "voice": {"percent": 2.9, "threshold": 50.0, "present": false}}, "LSTM": {"accordion": {"percent": 4.8, "threshold": 50.0, "present": false}, "banjo": {"percent": 3.1, "threshold": 50.0, "present": false}, "bass": {"percent": 0.5, "threshold": 50.0, "present": false}, "cello": {"percent": 70.2, "threshold": 50.0, "present": true}, "clarinet": {"percent": 20.9, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.6, "threshold": 50.0, "present": false}, "drums": {"percent": 2.3, "threshold": 50.0, "present": false}, "flute": {"percent": 26.4, "threshold": 50.0, "present": false}, "guitar": {"percent": 1.8, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 39.6, "threshold": 50.0, "present": false}, "mandolin": {"percent": 8.7, "threshold": 50.0, "present": false}, "organ": {"percent": 29.6, "threshold": 50.0, "present": false}, "piano": {"percent": 99.8, "threshold": 50.0, "present": true}, "saxophone": {"percent": 59.2, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 44.4, "threshold": 50.0, "present": false}, "trombone": {"percent": 14.7, "threshold": 50.0, "present": false}, "trumpet": {"percent": 15.5, "threshold": 50.0, "present": false}, "ukulele": {"percent": 1.9, "threshold": 50.0, "present": false}, "violin": {"percent": 68.7, "threshold": 50.0, "present": true}, "voice": {"percent": 19.7, "threshold": 50.0, "present": false}}, "RNN": {"accordion": {"percent": 8.4, "threshold": 50.0, "present": false}, "banjo": {"percent": 44.6, "threshold": 50.0, "present": false}, "bass": {"percent": 5.7, "threshold": 50.0, "present": false}, "cello": {"percent": 35.9, "threshold": 50.0, "present": false}, "clarinet": {"percent": 28.9, "threshold": 50.0, "present": false}, "cymbals": {"percent": 4.7, "threshold": 50.0, "present": false}, "drums": {"percent": 8.9, "threshold": 50.0, "present": false}, "flute": {"percent": 43.8, "threshold": 50.0, "present": false}, "guitar": {"percent": 30.2, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 36.9, "threshold": 50.0, "present": false}, "mandolin": {"percent": 29.6, "threshold": 50.0, "present": false}, "organ": {"percent": 28.4, "threshold": 50.0, "present": false}, "piano": {"percent": 97.4, "threshold": 50.0, "present": true}, "saxophone": {"percent": 35.1, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 56.1, "threshold": 50.0, "present": true}, "trombone": {"percent": 30.2, "threshold": 50.0, "present": false}, "trumpet": {"percent": 25.4, "threshold": 50.0, "present": false}, "ukulele": {"percent": 18.5, "threshold": 50.0, "present": false}, "violin": {"percent": 24.9, "threshold": 50.0, "present": false}, "voice": {"percent": 10.8, "threshold": 50.0, "present": false}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 25.7, "banjo": 31.1, "bass": 0.9, "cello": 80.3, "clarinet": 38.8, "cymbals": 0.1, "drums": 0.0, "flute": 41.9, "guitar": 27.9, "mallet_percussion": 13.1, "mandolin": 32.3, "organ": 28.4, "piano": 99.7, "saxophone": 46.6, "synthesizer": 16.1, "trombone": 16.2, "trumpet": 10.8, "ukulele": 24.2, "violin": 76.6, "voice": 2.9}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 4.8, "banjo": 3.1, "bass": 0.5, "cello": 70.2, "clarinet": 20.9, "cymbals": 0.6, "drums": 2.3, "flute": 26.4, "guitar": 1.8, "mallet_percussion": 39.6, "mandolin": 8.7, "organ": 29.6, "piano": 99.8, "saxophone": 59.2, "synthesizer": 44.4, "trombone": 14.7, "trumpet": 15.5, "ukulele": 1.9, "violin": 68.7, "voice": 19.7}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 8.4, "banjo": 44.6, "bass": 5.7, "cello": 35.9, "clarinet": 28.9, "cymbals": 4.7, "drums": 8.9, "flute": 43.8, "guitar": 30.2, "mallet_percussion": 36.9, "mandolin": 29.6, "organ": 28.4, "piano": 97.4, "saxophone": 35.1, "synthesizer": 56.1, "trombone": 30.2, "trumpet": 25.4, "ukulele": 18.5, "violin": 24.9, "voice": 10.8}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 39.0, "threshold": 48.3, "present": false}, "banjo": {"percent": 15.2, "threshold": 54.4, "present": false}, "bass": {"percent": 3.9, "threshold": 45.2, "present": false}, "cello": {"percent": 68.2, "threshold": 47.2, "present": true}, "clarinet": {"percent": 42.4, "threshold": 58.5, "present": false}, "cymbals": {"percent": 0.2, "threshold": 50.4, "present": false}, "drums": {"percent": 0.0, "threshold": 47.9, "present": false}, "flute": {"percent": 73.3, "threshold": 54.9, "present": true}, "guitar": {"percent": 14.9, "threshold": 35.1, "present": false}, "mallet_percussion": {"percent": 7.5, "threshold": 38.4, "present": false}, "mandolin": {"percent": 54.8, "threshold": 65.9, "present": false}, "organ": {"percent": 12.8, "threshold": 36.3, "present": false}, "piano": {"percent": 99.5, "threshold": 38.2, "present": true}, "saxophone": {"percent": 38.3, "threshold": 45.4, "present": false}, "synthesizer": {"percent": 3.3, "threshold": 35.8, "present": false}, "trombone": {"percent": 11.1, "threshold": 57.0, "present": false}, "trumpet": {"percent": 10.2, "threshold": 40.0, "present": false}, "ukulele": {"percent": 34.3, "threshold": 70.9, "present": false}, "violin": {"percent": 33.3, "threshold": 37.1, "present": false}, "voice": {"percent": 2.2, "threshold": 63.1, "present": false}}, "LSTM": {"accordion": {"percent": 28.2, "threshold": 58.9, "present": false}, "banjo": {"percent": 34.1, "threshold": 42.6, "present": false}, "bass": {"percent": 5.8, "threshold": 53.9, "present": false}, "cello": {"percent": 78.5, "threshold": 51.7, "present": true}, "clarinet": {"percent": 79.7, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.0, "threshold": 42.6, "present": false}, "drums": {"percent": 0.0, "threshold": 35.4, "present": false}, "flute": {"percent": 66.5, "threshold": 37.5, "present": true}, "guitar": {"percent": 30.6, "threshold": 38.3, "present": false}, "mallet_percussion": {"percent": 50.9, "threshold": 50.7, "present": true}, "mandolin": {"percent": 57.2, "threshold": 36.3, "present": true}, "organ": {"percent": 78.9, "threshold": 44.3, "present": true}, "piano": {"percent": 99.3, "threshold": 56.2, "present": true}, "saxophone": {"percent": 31.4, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 20.0, "threshold": 38.3, "present": false}, "trombone": {"percent": 22.3, "threshold": 54.2, "present": false}, "trumpet": {"percent": 15.9, "threshold": 42.6, "present": false}, "ukulele": {"percent": 26.2, "threshold": 60.6, "present": false}, "violin": {"percent": 55.9, "threshold": 64.5, "present": false}, "voice": {"percent": 6.4, "threshold": 35.6, "present": false}}, "RNN": {"accordion": {"percent": 29.0, "threshold": 52.1, "present": false}, "banjo": {"percent": 15.6, "threshold": 70.6, "present": false}, "bass": {"percent": 4.9, "threshold": 50.2, "present": false}, "cello": {"percent": 53.4, "threshold": 50.3, "present": true}, "clarinet": {"percent": 48.9, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.0, "threshold": 37.5, "present": false}, "drums": {"percent": 0.1, "threshold": 35.4, "present": false}, "flute": {"percent": 52.2, "threshold": 51.6, "present": true}, "guitar": {"percent": 18.1, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 39.6, "threshold": 45.6, "present": false}, "mandolin": {"percent": 23.0, "threshold": 62.4, "present": false}, "organ": {"percent": 43.9, "threshold": 38.2, "present": true}, "piano": {"percent": 98.9, "threshold": 57.6, "present": true}, "saxophone": {"percent": 16.2, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 14.7, "threshold": 35.3, "present": false}, "trombone": {"percent": 28.9, "threshold": 48.8, "present": false}, "trumpet": {"percent": 27.2, "threshold": 46.8, "present": false}, "ukulele": {"percent": 8.6, "threshold": 57.9, "present": false}, "violin": {"percent": 40.6, "threshold": 37.2, "present": true}, "voice": {"percent": 8.6, "threshold": 40.1, "present": false}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 39.0, "banjo": 15.2, "bass": 3.9, "cello": 68.2, "clarinet": 42.4, "cymbals": 0.2, "drums": 0.0, "flute": 73.3, "guitar": 14.9, "mallet_percussion": 7.5, "mandolin": 54.8, "organ": 12.8, "piano": 99.5, "saxophone": 38.3, "synthesizer": 3.3, "trombone": 11.1, "trumpet": 10.2, "ukulele": 34.3, "violin": 33.3, "voice": 2.2}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 28.2, "banjo": 34.1, "bass": 5.8, "cello": 78.5, "clarinet": 79.7, "cymbals": 0.0, "drums": 0.0, "flute": 66.5, "guitar": 30.6, "mallet_percussion": 50.9, "mandolin": 57.2, "organ": 78.9, "piano": 99.3, "saxophone": 31.4, "synthesizer": 20.0, "trombone": 22.3, "trumpet": 15.9, "ukulele": 26.2, "violin": 55.9, "voice": 6.4}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 29.0, "banjo": 15.6, "bass": 4.9, "cello": 53.4, "clarinet": 48.9, "cymbals": 0.0, "drums": 0.1, "flute": 52.2, "guitar": 18.1, "mallet_percussion": 39.6, "mandolin": 23.0, "organ": 43.9, "piano": 98.9, "saxophone": 16.2, "synthesizer": 14.7, "trombone": 28.9, "trumpet": 27.2, "ukulele": 8.6, "violin": 40.6, "voice": 8.6}}]}}, {"key": "153477_80640", "category": "Polifonik Vokal Koro", "subtitle": "Vokal VAR · Gitar YOK · Piyano YOK · Keman YOK", "artist": "Svitanya", "title": "I Dumaj Zlato", "license": "CC", "file": "153477_80640.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/153477_80640.ogg", "audioRelative": "../dataset/openmic-2018/audio/153/153477_80640.ogg", "bars": [0.27, 0.385, 0.42, 0.305, 0.283, 0.386, 0.343, 0.336, 0.366, 0.344, 0.417, 0.466, 0.612, 0.497, 0.578, 0.38, 0.432, 0.491, 0.541, 0.493, 0.573, 0.473, 0.484, 0.535, 0.538, 0.523, 0.6, 0.423, 0.443, 0.373, 0.468, 0.413, 0.416, 0.422, 0.418, 0.398, 0.361, 0.26, 0.229, 0.207, 0.198, 0.296, 0.367, 0.374, 0.277, 0.662, 0.691, 0.419, 0.437, 0.316, 0.5, 0.485, 0.41, 0.707, 1.0, 0.535, 0.244, 0.323, 0.396, 0.404, 0.224, 0.281, 0.37, 0.441, 0.465, 0.584, 0.504, 0.459, 0.469, 0.529, 0.562, 0.409], "truth": {"guitar": "YOK", "piano": "YOK", "violin": "YOK", "voice": "VAR"}, "truthAll": {"guitar": "YOK", "piano": "YOK", "violin": "YOK", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 1.2, "threshold": 53.9, "present": false}, "piano": {"percent": 0.5, "threshold": 51.0, "present": false}, "violin": {"percent": 28.8, "threshold": 50.6, "present": false}, "voice": {"percent": 99.5, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 2.0, "threshold": 37.0, "present": false}, "piano": {"percent": 9.3, "threshold": 43.5, "present": false}, "violin": {"percent": 75.2, "threshold": 35.8, "present": true}, "voice": {"percent": 99.4, "threshold": 52.4, "present": true}}, "RNN": {"guitar": {"percent": 3.9, "threshold": 40.3, "present": false}, "piano": {"percent": 1.8, "threshold": 50.5, "present": false}, "violin": {"percent": 57.6, "threshold": 42.1, "present": true}, "voice": {"percent": 97.0, "threshold": 48.5, "present": true}}, "VGGish": {"guitar": {"percent": 4.1, "threshold": 50.0, "present": false}, "piano": {"percent": 0.5, "threshold": 50.0, "present": false}, "violin": {"percent": 4.3, "threshold": 50.0, "present": false}, "voice": {"percent": 99.6, "threshold": 50.0, "present": true}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 1.2, "piano": 0.5, "violin": 28.8, "voice": 99.5}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 2.0, "piano": 9.3, "violin": 75.2, "voice": 99.4}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 3.9, "piano": 1.8, "violin": 57.6, "voice": 97.0}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 30.2, "threshold": 50.0, "present": false}, "banjo": {"percent": 29.1, "threshold": 50.0, "present": false}, "bass": {"percent": 0.1, "threshold": 50.0, "present": false}, "cello": {"percent": 62.3, "threshold": 50.0, "present": true}, "clarinet": {"percent": 16.0, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.4, "threshold": 50.0, "present": false}, "drums": {"percent": 1.0, "threshold": 50.0, "present": false}, "flute": {"percent": 27.2, "threshold": 50.0, "present": false}, "guitar": {"percent": 16.4, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 2.4, "threshold": 50.0, "present": false}, "mandolin": {"percent": 11.6, "threshold": 50.0, "present": false}, "organ": {"percent": 19.9, "threshold": 50.0, "present": false}, "piano": {"percent": 1.1, "threshold": 50.0, "present": false}, "saxophone": {"percent": 37.4, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 3.5, "threshold": 50.0, "present": false}, "trombone": {"percent": 29.0, "threshold": 50.0, "present": false}, "trumpet": {"percent": 27.4, "threshold": 50.0, "present": false}, "ukulele": {"percent": 10.3, "threshold": 50.0, "present": false}, "violin": {"percent": 42.1, "threshold": 50.0, "present": false}, "voice": {"percent": 95.3, "threshold": 50.0, "present": true}}, "LSTM": {"accordion": {"percent": 7.4, "threshold": 50.0, "present": false}, "banjo": {"percent": 19.8, "threshold": 50.0, "present": false}, "bass": {"percent": 0.9, "threshold": 50.0, "present": false}, "cello": {"percent": 13.8, "threshold": 50.0, "present": false}, "clarinet": {"percent": 2.5, "threshold": 50.0, "present": false}, "cymbals": {"percent": 25.5, "threshold": 50.0, "present": false}, "drums": {"percent": 25.1, "threshold": 50.0, "present": false}, "flute": {"percent": 6.3, "threshold": 50.0, "present": false}, "guitar": {"percent": 21.6, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 3.3, "threshold": 50.0, "present": false}, "mandolin": {"percent": 9.2, "threshold": 50.0, "present": false}, "organ": {"percent": 7.3, "threshold": 50.0, "present": false}, "piano": {"percent": 1.5, "threshold": 50.0, "present": false}, "saxophone": {"percent": 28.8, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 6.1, "threshold": 50.0, "present": false}, "trombone": {"percent": 50.7, "threshold": 50.0, "present": true}, "trumpet": {"percent": 58.0, "threshold": 50.0, "present": true}, "ukulele": {"percent": 6.2, "threshold": 50.0, "present": false}, "violin": {"percent": 68.5, "threshold": 50.0, "present": true}, "voice": {"percent": 99.0, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 29.5, "threshold": 50.0, "present": false}, "banjo": {"percent": 53.7, "threshold": 50.0, "present": true}, "bass": {"percent": 1.4, "threshold": 50.0, "present": false}, "cello": {"percent": 56.3, "threshold": 50.0, "present": true}, "clarinet": {"percent": 11.4, "threshold": 50.0, "present": false}, "cymbals": {"percent": 15.7, "threshold": 50.0, "present": false}, "drums": {"percent": 41.6, "threshold": 50.0, "present": false}, "flute": {"percent": 22.6, "threshold": 50.0, "present": false}, "guitar": {"percent": 27.6, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 31.2, "threshold": 50.0, "present": false}, "mandolin": {"percent": 31.3, "threshold": 50.0, "present": false}, "organ": {"percent": 40.6, "threshold": 50.0, "present": false}, "piano": {"percent": 1.6, "threshold": 50.0, "present": false}, "saxophone": {"percent": 51.5, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 7.5, "threshold": 50.0, "present": false}, "trombone": {"percent": 52.9, "threshold": 50.0, "present": true}, "trumpet": {"percent": 56.6, "threshold": 50.0, "present": true}, "ukulele": {"percent": 23.6, "threshold": 50.0, "present": false}, "violin": {"percent": 82.0, "threshold": 50.0, "present": true}, "voice": {"percent": 97.5, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 30.2, "banjo": 29.1, "bass": 0.1, "cello": 62.3, "clarinet": 16.0, "cymbals": 0.4, "drums": 1.0, "flute": 27.2, "guitar": 16.4, "mallet_percussion": 2.4, "mandolin": 11.6, "organ": 19.9, "piano": 1.1, "saxophone": 37.4, "synthesizer": 3.5, "trombone": 29.0, "trumpet": 27.4, "ukulele": 10.3, "violin": 42.1, "voice": 95.3}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 7.4, "banjo": 19.8, "bass": 0.9, "cello": 13.8, "clarinet": 2.5, "cymbals": 25.5, "drums": 25.1, "flute": 6.3, "guitar": 21.6, "mallet_percussion": 3.3, "mandolin": 9.2, "organ": 7.3, "piano": 1.5, "saxophone": 28.8, "synthesizer": 6.1, "trombone": 50.7, "trumpet": 58.0, "ukulele": 6.2, "violin": 68.5, "voice": 99.0}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 29.5, "banjo": 53.7, "bass": 1.4, "cello": 56.3, "clarinet": 11.4, "cymbals": 15.7, "drums": 41.6, "flute": 22.6, "guitar": 27.6, "mallet_percussion": 31.2, "mandolin": 31.3, "organ": 40.6, "piano": 1.6, "saxophone": 51.5, "synthesizer": 7.5, "trombone": 52.9, "trumpet": 56.6, "ukulele": 23.6, "violin": 82.0, "voice": 97.5}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 70.4, "threshold": 48.3, "present": true}, "banjo": {"percent": 14.4, "threshold": 54.4, "present": false}, "bass": {"percent": 1.8, "threshold": 45.2, "present": false}, "cello": {"percent": 25.3, "threshold": 47.2, "present": false}, "clarinet": {"percent": 27.3, "threshold": 58.5, "present": false}, "cymbals": {"percent": 2.2, "threshold": 50.4, "present": false}, "drums": {"percent": 2.2, "threshold": 47.9, "present": false}, "flute": {"percent": 23.0, "threshold": 54.9, "present": false}, "guitar": {"percent": 10.4, "threshold": 35.1, "present": false}, "mallet_percussion": {"percent": 2.2, "threshold": 38.4, "present": false}, "mandolin": {"percent": 6.2, "threshold": 65.9, "present": false}, "organ": {"percent": 33.9, "threshold": 36.3, "present": false}, "piano": {"percent": 0.1, "threshold": 38.2, "present": false}, "saxophone": {"percent": 33.4, "threshold": 45.4, "present": false}, "synthesizer": {"percent": 0.0, "threshold": 35.8, "present": false}, "trombone": {"percent": 58.5, "threshold": 57.0, "present": true}, "trumpet": {"percent": 46.1, "threshold": 40.0, "present": true}, "ukulele": {"percent": 2.8, "threshold": 70.9, "present": false}, "violin": {"percent": 26.3, "threshold": 37.1, "present": false}, "voice": {"percent": 99.5, "threshold": 63.1, "present": true}}, "LSTM": {"accordion": {"percent": 79.0, "threshold": 58.9, "present": true}, "banjo": {"percent": 77.4, "threshold": 42.6, "present": true}, "bass": {"percent": 1.1, "threshold": 53.9, "present": false}, "cello": {"percent": 49.3, "threshold": 51.7, "present": false}, "clarinet": {"percent": 43.1, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.7, "threshold": 42.6, "present": false}, "drums": {"percent": 1.0, "threshold": 35.4, "present": false}, "flute": {"percent": 60.2, "threshold": 37.5, "present": true}, "guitar": {"percent": 2.9, "threshold": 38.3, "present": false}, "mallet_percussion": {"percent": 29.2, "threshold": 50.7, "present": false}, "mandolin": {"percent": 60.9, "threshold": 36.3, "present": true}, "organ": {"percent": 17.0, "threshold": 44.3, "present": false}, "piano": {"percent": 55.6, "threshold": 56.2, "present": false}, "saxophone": {"percent": 39.0, "threshold": 36.4, "present": true}, "synthesizer": {"percent": 2.9, "threshold": 38.3, "present": false}, "trombone": {"percent": 61.7, "threshold": 54.2, "present": true}, "trumpet": {"percent": 58.8, "threshold": 42.6, "present": true}, "ukulele": {"percent": 48.8, "threshold": 60.6, "present": false}, "violin": {"percent": 68.6, "threshold": 64.5, "present": true}, "voice": {"percent": 87.5, "threshold": 35.6, "present": true}}, "RNN": {"accordion": {"percent": 80.7, "threshold": 52.1, "present": true}, "banjo": {"percent": 50.6, "threshold": 70.6, "present": false}, "bass": {"percent": 0.4, "threshold": 50.2, "present": false}, "cello": {"percent": 81.4, "threshold": 50.3, "present": true}, "clarinet": {"percent": 55.8, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.3, "threshold": 37.5, "present": false}, "drums": {"percent": 0.6, "threshold": 35.4, "present": false}, "flute": {"percent": 60.3, "threshold": 51.6, "present": true}, "guitar": {"percent": 1.6, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 18.2, "threshold": 45.6, "present": false}, "mandolin": {"percent": 38.5, "threshold": 62.4, "present": false}, "organ": {"percent": 53.9, "threshold": 38.2, "present": true}, "piano": {"percent": 15.6, "threshold": 57.6, "present": false}, "saxophone": {"percent": 41.3, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 1.7, "threshold": 35.3, "present": false}, "trombone": {"percent": 45.7, "threshold": 48.8, "present": false}, "trumpet": {"percent": 51.6, "threshold": 46.8, "present": true}, "ukulele": {"percent": 26.2, "threshold": 57.9, "present": false}, "violin": {"percent": 83.2, "threshold": 37.2, "present": true}, "voice": {"percent": 79.1, "threshold": 40.1, "present": true}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 70.4, "banjo": 14.4, "bass": 1.8, "cello": 25.3, "clarinet": 27.3, "cymbals": 2.2, "drums": 2.2, "flute": 23.0, "guitar": 10.4, "mallet_percussion": 2.2, "mandolin": 6.2, "organ": 33.9, "piano": 0.1, "saxophone": 33.4, "synthesizer": 0.0, "trombone": 58.5, "trumpet": 46.1, "ukulele": 2.8, "violin": 26.3, "voice": 99.5}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 79.0, "banjo": 77.4, "bass": 1.1, "cello": 49.3, "clarinet": 43.1, "cymbals": 0.7, "drums": 1.0, "flute": 60.2, "guitar": 2.9, "mallet_percussion": 29.2, "mandolin": 60.9, "organ": 17.0, "piano": 55.6, "saxophone": 39.0, "synthesizer": 2.9, "trombone": 61.7, "trumpet": 58.8, "ukulele": 48.8, "violin": 68.6, "voice": 87.5}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 80.7, "banjo": 50.6, "bass": 0.4, "cello": 81.4, "clarinet": 55.8, "cymbals": 0.3, "drums": 0.6, "flute": 60.3, "guitar": 1.6, "mallet_percussion": 18.2, "mandolin": 38.5, "organ": 53.9, "piano": 15.6, "saxophone": 41.3, "synthesizer": 1.7, "trombone": 45.7, "trumpet": 51.6, "ukulele": 26.2, "violin": 83.2, "voice": 79.1}}]}}, {"key": "028863_15360", "category": "Keman", "subtitle": "Keman VAR · Gitar YOK · Vokal YOK", "artist": "Mr. Kindhoover", "title": "aspiration", "license": "CC", "file": "028863_15360.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/028863_15360.ogg", "audioRelative": "../dataset/openmic-2018/audio/028/028863_15360.ogg", "bars": [0.395, 0.324, 0.264, 0.411, 0.322, 0.295, 0.305, 0.631, 0.794, 0.824, 0.452, 0.282, 0.494, 0.407, 0.257, 0.233, 0.229, 0.224, 0.325, 0.367, 0.247, 0.487, 0.416, 0.237, 0.395, 0.254, 1.0, 0.542, 0.348, 0.477, 0.42, 0.287, 0.251, 0.19, 0.24, 0.201, 0.456, 0.247, 0.483, 0.421, 0.248, 0.399, 0.12, 0.919, 0.515, 0.427, 0.379, 0.318, 0.265, 0.42, 0.42, 0.292, 0.276, 0.4, 0.629, 0.54, 0.832, 0.314, 0.39, 0.334, 0.234, 0.254, 0.667, 0.775, 0.416, 0.72, 0.271, 0.402, 0.287, 0.2, 0.242, 0.226], "truth": {"guitar": "YOK", "piano": "Bilinmiyor", "violin": "VAR", "voice": "YOK"}, "truthAll": {"guitar": "YOK", "violin": "VAR", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 0.1, "threshold": 53.9, "present": false}, "piano": {"percent": 38.3, "threshold": 51.0, "present": false}, "violin": {"percent": 97.8, "threshold": 50.6, "present": true}, "voice": {"percent": 0.0, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 5.3, "threshold": 37.0, "present": false}, "piano": {"percent": 76.8, "threshold": 43.5, "present": true}, "violin": {"percent": 93.3, "threshold": 35.8, "present": true}, "voice": {"percent": 0.2, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.7, "threshold": 40.3, "present": false}, "piano": {"percent": 76.5, "threshold": 50.5, "present": true}, "violin": {"percent": 83.8, "threshold": 42.1, "present": true}, "voice": {"percent": 8.2, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.7, "threshold": 50.0, "present": false}, "piano": {"percent": 5.8, "threshold": 50.0, "present": false}, "violin": {"percent": 99.7, "threshold": 50.0, "present": true}, "voice": {"percent": 8.5, "threshold": 50.0, "present": false}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 0.1, "piano": 38.3, "violin": 97.8, "voice": 0.0}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 5.3, "piano": 76.8, "violin": 93.3, "voice": 0.2}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 6.7, "piano": 76.5, "violin": 83.8, "voice": 8.2}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 64.8, "threshold": 50.0, "present": true}, "banjo": {"percent": 74.3, "threshold": 50.0, "present": true}, "bass": {"percent": 0.5, "threshold": 50.0, "present": false}, "cello": {"percent": 83.0, "threshold": 50.0, "present": true}, "clarinet": {"percent": 34.1, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.7, "threshold": 50.0, "present": false}, "drums": {"percent": 0.2, "threshold": 50.0, "present": false}, "flute": {"percent": 38.0, "threshold": 50.0, "present": false}, "guitar": {"percent": 6.9, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 27.2, "threshold": 50.0, "present": false}, "mandolin": {"percent": 53.3, "threshold": 50.0, "present": true}, "organ": {"percent": 2.2, "threshold": 50.0, "present": false}, "piano": {"percent": 43.3, "threshold": 50.0, "present": false}, "saxophone": {"percent": 48.0, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 29.8, "threshold": 50.0, "present": false}, "trombone": {"percent": 19.2, "threshold": 50.0, "present": false}, "trumpet": {"percent": 31.5, "threshold": 50.0, "present": false}, "ukulele": {"percent": 44.9, "threshold": 50.0, "present": false}, "violin": {"percent": 93.2, "threshold": 50.0, "present": true}, "voice": {"percent": 5.8, "threshold": 50.0, "present": false}}, "LSTM": {"accordion": {"percent": 40.7, "threshold": 50.0, "present": false}, "banjo": {"percent": 29.5, "threshold": 50.0, "present": false}, "bass": {"percent": 0.4, "threshold": 50.0, "present": false}, "cello": {"percent": 61.9, "threshold": 50.0, "present": true}, "clarinet": {"percent": 40.5, "threshold": 50.0, "present": false}, "cymbals": {"percent": 12.6, "threshold": 50.0, "present": false}, "drums": {"percent": 3.0, "threshold": 50.0, "present": false}, "flute": {"percent": 80.1, "threshold": 50.0, "present": true}, "guitar": {"percent": 7.1, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 54.0, "threshold": 50.0, "present": true}, "mandolin": {"percent": 19.7, "threshold": 50.0, "present": false}, "organ": {"percent": 2.0, "threshold": 50.0, "present": false}, "piano": {"percent": 58.5, "threshold": 50.0, "present": true}, "saxophone": {"percent": 77.7, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 9.8, "threshold": 50.0, "present": false}, "trombone": {"percent": 59.9, "threshold": 50.0, "present": true}, "trumpet": {"percent": 86.6, "threshold": 50.0, "present": true}, "ukulele": {"percent": 11.6, "threshold": 50.0, "present": false}, "violin": {"percent": 96.3, "threshold": 50.0, "present": true}, "voice": {"percent": 64.6, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 31.1, "threshold": 50.0, "present": false}, "banjo": {"percent": 54.5, "threshold": 50.0, "present": true}, "bass": {"percent": 1.7, "threshold": 50.0, "present": false}, "cello": {"percent": 64.6, "threshold": 50.0, "present": true}, "clarinet": {"percent": 29.6, "threshold": 50.0, "present": false}, "cymbals": {"percent": 10.0, "threshold": 50.0, "present": false}, "drums": {"percent": 12.5, "threshold": 50.0, "present": false}, "flute": {"percent": 47.0, "threshold": 50.0, "present": false}, "guitar": {"percent": 27.9, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 36.4, "threshold": 50.0, "present": false}, "mandolin": {"percent": 43.6, "threshold": 50.0, "present": false}, "organ": {"percent": 32.3, "threshold": 50.0, "present": false}, "piano": {"percent": 43.7, "threshold": 50.0, "present": false}, "saxophone": {"percent": 57.1, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 12.2, "threshold": 50.0, "present": false}, "trombone": {"percent": 44.3, "threshold": 50.0, "present": false}, "trumpet": {"percent": 44.8, "threshold": 50.0, "present": false}, "ukulele": {"percent": 38.8, "threshold": 50.0, "present": false}, "violin": {"percent": 81.2, "threshold": 50.0, "present": true}, "voice": {"percent": 60.2, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 64.8, "banjo": 74.3, "bass": 0.5, "cello": 83.0, "clarinet": 34.1, "cymbals": 0.7, "drums": 0.2, "flute": 38.0, "guitar": 6.9, "mallet_percussion": 27.2, "mandolin": 53.3, "organ": 2.2, "piano": 43.3, "saxophone": 48.0, "synthesizer": 29.8, "trombone": 19.2, "trumpet": 31.5, "ukulele": 44.9, "violin": 93.2, "voice": 5.8}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 40.7, "banjo": 29.5, "bass": 0.4, "cello": 61.9, "clarinet": 40.5, "cymbals": 12.6, "drums": 3.0, "flute": 80.1, "guitar": 7.1, "mallet_percussion": 54.0, "mandolin": 19.7, "organ": 2.0, "piano": 58.5, "saxophone": 77.7, "synthesizer": 9.8, "trombone": 59.9, "trumpet": 86.6, "ukulele": 11.6, "violin": 96.3, "voice": 64.6}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 31.1, "banjo": 54.5, "bass": 1.7, "cello": 64.6, "clarinet": 29.6, "cymbals": 10.0, "drums": 12.5, "flute": 47.0, "guitar": 27.9, "mallet_percussion": 36.4, "mandolin": 43.6, "organ": 32.3, "piano": 43.7, "saxophone": 57.1, "synthesizer": 12.2, "trombone": 44.3, "trumpet": 44.8, "ukulele": 38.8, "violin": 81.2, "voice": 60.2}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 85.4, "threshold": 48.3, "present": true}, "banjo": {"percent": 15.1, "threshold": 54.4, "present": false}, "bass": {"percent": 4.5, "threshold": 45.2, "present": false}, "cello": {"percent": 94.8, "threshold": 47.2, "present": true}, "clarinet": {"percent": 63.8, "threshold": 58.5, "present": true}, "cymbals": {"percent": 0.7, "threshold": 50.4, "present": false}, "drums": {"percent": 0.6, "threshold": 47.9, "present": false}, "flute": {"percent": 73.8, "threshold": 54.9, "present": true}, "guitar": {"percent": 0.3, "threshold": 35.1, "present": false}, "mallet_percussion": {"percent": 2.3, "threshold": 38.4, "present": false}, "mandolin": {"percent": 6.2, "threshold": 65.9, "present": false}, "organ": {"percent": 63.2, "threshold": 36.3, "present": true}, "piano": {"percent": 34.1, "threshold": 38.2, "present": false}, "saxophone": {"percent": 56.3, "threshold": 45.4, "present": true}, "synthesizer": {"percent": 22.8, "threshold": 35.8, "present": false}, "trombone": {"percent": 79.5, "threshold": 57.0, "present": true}, "trumpet": {"percent": 67.7, "threshold": 40.0, "present": true}, "ukulele": {"percent": 1.4, "threshold": 70.9, "present": false}, "violin": {"percent": 97.3, "threshold": 37.1, "present": true}, "voice": {"percent": 0.7, "threshold": 63.1, "present": false}}, "LSTM": {"accordion": {"percent": 47.1, "threshold": 58.9, "present": false}, "banjo": {"percent": 24.0, "threshold": 42.6, "present": false}, "bass": {"percent": 4.3, "threshold": 53.9, "present": false}, "cello": {"percent": 94.1, "threshold": 51.7, "present": true}, "clarinet": {"percent": 54.9, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.1, "threshold": 42.6, "present": false}, "drums": {"percent": 0.1, "threshold": 35.4, "present": false}, "flute": {"percent": 67.9, "threshold": 37.5, "present": true}, "guitar": {"percent": 6.5, "threshold": 38.3, "present": false}, "mallet_percussion": {"percent": 18.4, "threshold": 50.7, "present": false}, "mandolin": {"percent": 21.7, "threshold": 36.3, "present": false}, "organ": {"percent": 84.0, "threshold": 44.3, "present": true}, "piano": {"percent": 92.1, "threshold": 56.2, "present": true}, "saxophone": {"percent": 39.0, "threshold": 36.4, "present": true}, "synthesizer": {"percent": 4.7, "threshold": 38.3, "present": false}, "trombone": {"percent": 51.2, "threshold": 54.2, "present": false}, "trumpet": {"percent": 52.8, "threshold": 42.6, "present": true}, "ukulele": {"percent": 14.4, "threshold": 60.6, "present": false}, "violin": {"percent": 88.1, "threshold": 64.5, "present": true}, "voice": {"percent": 11.1, "threshold": 35.6, "present": false}}, "RNN": {"accordion": {"percent": 72.9, "threshold": 52.1, "present": true}, "banjo": {"percent": 28.2, "threshold": 70.6, "present": false}, "bass": {"percent": 4.9, "threshold": 50.2, "present": false}, "cello": {"percent": 90.1, "threshold": 50.3, "present": true}, "clarinet": {"percent": 64.7, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.7, "threshold": 37.5, "present": false}, "drums": {"percent": 0.6, "threshold": 35.4, "present": false}, "flute": {"percent": 66.2, "threshold": 51.6, "present": true}, "guitar": {"percent": 5.8, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 20.4, "threshold": 45.6, "present": false}, "mandolin": {"percent": 24.2, "threshold": 62.4, "present": false}, "organ": {"percent": 80.5, "threshold": 38.2, "present": true}, "piano": {"percent": 73.8, "threshold": 57.6, "present": true}, "saxophone": {"percent": 52.7, "threshold": 46.2, "present": true}, "synthesizer": {"percent": 5.0, "threshold": 35.3, "present": false}, "trombone": {"percent": 51.8, "threshold": 48.8, "present": true}, "trumpet": {"percent": 55.3, "threshold": 46.8, "present": true}, "ukulele": {"percent": 17.3, "threshold": 57.9, "present": false}, "violin": {"percent": 79.8, "threshold": 37.2, "present": true}, "voice": {"percent": 34.2, "threshold": 40.1, "present": false}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 85.4, "banjo": 15.1, "bass": 4.5, "cello": 94.8, "clarinet": 63.8, "cymbals": 0.7, "drums": 0.6, "flute": 73.8, "guitar": 0.3, "mallet_percussion": 2.3, "mandolin": 6.2, "organ": 63.2, "piano": 34.1, "saxophone": 56.3, "synthesizer": 22.8, "trombone": 79.5, "trumpet": 67.7, "ukulele": 1.4, "violin": 97.3, "voice": 0.7}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 47.1, "banjo": 24.0, "bass": 4.3, "cello": 94.1, "clarinet": 54.9, "cymbals": 0.1, "drums": 0.1, "flute": 67.9, "guitar": 6.5, "mallet_percussion": 18.4, "mandolin": 21.7, "organ": 84.0, "piano": 92.1, "saxophone": 39.0, "synthesizer": 4.7, "trombone": 51.2, "trumpet": 52.8, "ukulele": 14.4, "violin": 88.1, "voice": 11.1}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 72.9, "banjo": 28.2, "bass": 4.9, "cello": 90.1, "clarinet": 64.7, "cymbals": 0.7, "drums": 0.6, "flute": 66.2, "guitar": 5.8, "mallet_percussion": 20.4, "mandolin": 24.2, "organ": 80.5, "piano": 73.8, "saxophone": 52.7, "synthesizer": 5.0, "trombone": 51.8, "trumpet": 55.3, "ukulele": 17.3, "violin": 79.8, "voice": 34.2}}]}}, {"key": "088703_157440", "category": "Gitar + Vokal", "subtitle": "Gitar VAR · Vokal VAR · Piyano YOK", "artist": "Jared C. Balogh", "title": "CHASING A DRAGON WITH HYPER EYES AND PREMEDITATED INSANITY", "license": "CC", "file": "088703_157440.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/088703_157440.ogg", "audioRelative": "../dataset/openmic-2018/audio/088/088703_157440.ogg", "bars": [0.801, 0.777, 0.829, 0.763, 0.78, 0.819, 0.804, 0.773, 0.779, 0.705, 0.795, 0.819, 0.883, 0.879, 0.79, 0.806, 0.754, 0.779, 0.875, 0.85, 0.786, 0.919, 0.753, 0.795, 0.889, 0.805, 0.723, 0.757, 0.793, 0.813, 0.933, 0.873, 0.762, 0.756, 0.75, 0.867, 0.915, 0.782, 1.0, 0.868, 0.962, 0.809, 0.982, 0.741, 0.762, 0.798, 0.786, 0.855, 0.868, 0.872, 0.842, 0.836, 0.772, 0.776, 0.805, 0.844, 0.779, 0.848, 0.81, 0.915, 0.982, 0.884, 0.881, 0.776, 0.791, 0.79, 0.797, 0.891, 0.961, 0.902, 0.861, 0.82], "truth": {"guitar": "VAR", "piano": "YOK", "violin": "Bilinmiyor", "voice": "VAR"}, "truthAll": {"guitar": "VAR", "piano": "YOK", "saxophone": "YOK", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 82.3, "threshold": 53.9, "present": true}, "piano": {"percent": 1.1, "threshold": 51.0, "present": false}, "violin": {"percent": 33.4, "threshold": 50.6, "present": false}, "voice": {"percent": 80.7, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 97.5, "threshold": 37.0, "present": true}, "piano": {"percent": 3.5, "threshold": 43.5, "present": false}, "violin": {"percent": 2.1, "threshold": 35.8, "present": false}, "voice": {"percent": 11.1, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 91.0, "threshold": 40.3, "present": true}, "piano": {"percent": 1.4, "threshold": 50.5, "present": false}, "violin": {"percent": 32.1, "threshold": 42.1, "present": false}, "voice": {"percent": 43.6, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 98.8, "threshold": 50.0, "present": true}, "piano": {"percent": 1.2, "threshold": 50.0, "present": false}, "violin": {"percent": 2.7, "threshold": 50.0, "present": false}, "voice": {"percent": 97.8, "threshold": 50.0, "present": true}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 82.3, "piano": 1.1, "violin": 33.4, "voice": 80.7}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 97.5, "piano": 3.5, "violin": 2.1, "voice": 11.1}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 91.0, "piano": 1.4, "violin": 32.1, "voice": 43.6}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 12.3, "threshold": 50.0, "present": false}, "banjo": {"percent": 23.5, "threshold": 50.0, "present": false}, "bass": {"percent": 4.0, "threshold": 50.0, "present": false}, "cello": {"percent": 0.9, "threshold": 50.0, "present": false}, "clarinet": {"percent": 1.0, "threshold": 50.0, "present": false}, "cymbals": {"percent": 55.7, "threshold": 50.0, "present": true}, "drums": {"percent": 86.4, "threshold": 50.0, "present": true}, "flute": {"percent": 1.5, "threshold": 50.0, "present": false}, "guitar": {"percent": 93.0, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 1.9, "threshold": 50.0, "present": false}, "mandolin": {"percent": 2.4, "threshold": 50.0, "present": false}, "organ": {"percent": 2.1, "threshold": 50.0, "present": false}, "piano": {"percent": 0.2, "threshold": 50.0, "present": false}, "saxophone": {"percent": 36.5, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 5.6, "threshold": 50.0, "present": false}, "trombone": {"percent": 15.2, "threshold": 50.0, "present": false}, "trumpet": {"percent": 17.7, "threshold": 50.0, "present": false}, "ukulele": {"percent": 15.2, "threshold": 50.0, "present": false}, "violin": {"percent": 1.3, "threshold": 50.0, "present": false}, "voice": {"percent": 92.5, "threshold": 50.0, "present": true}}, "LSTM": {"accordion": {"percent": 17.7, "threshold": 50.0, "present": false}, "banjo": {"percent": 68.7, "threshold": 50.0, "present": true}, "bass": {"percent": 7.8, "threshold": 50.0, "present": false}, "cello": {"percent": 0.2, "threshold": 50.0, "present": false}, "clarinet": {"percent": 3.6, "threshold": 50.0, "present": false}, "cymbals": {"percent": 33.3, "threshold": 50.0, "present": false}, "drums": {"percent": 92.2, "threshold": 50.0, "present": true}, "flute": {"percent": 1.1, "threshold": 50.0, "present": false}, "guitar": {"percent": 95.8, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 4.2, "threshold": 50.0, "present": false}, "mandolin": {"percent": 19.5, "threshold": 50.0, "present": false}, "organ": {"percent": 0.4, "threshold": 50.0, "present": false}, "piano": {"percent": 1.4, "threshold": 50.0, "present": false}, "saxophone": {"percent": 17.3, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 33.1, "threshold": 50.0, "present": false}, "trombone": {"percent": 20.6, "threshold": 50.0, "present": false}, "trumpet": {"percent": 27.3, "threshold": 50.0, "present": false}, "ukulele": {"percent": 23.4, "threshold": 50.0, "present": false}, "violin": {"percent": 7.3, "threshold": 50.0, "present": false}, "voice": {"percent": 59.7, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 26.4, "threshold": 50.0, "present": false}, "banjo": {"percent": 53.4, "threshold": 50.0, "present": true}, "bass": {"percent": 3.3, "threshold": 50.0, "present": false}, "cello": {"percent": 22.4, "threshold": 50.0, "present": false}, "clarinet": {"percent": 5.9, "threshold": 50.0, "present": false}, "cymbals": {"percent": 16.2, "threshold": 50.0, "present": false}, "drums": {"percent": 54.3, "threshold": 50.0, "present": true}, "flute": {"percent": 7.4, "threshold": 50.0, "present": false}, "guitar": {"percent": 62.1, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 19.5, "threshold": 50.0, "present": false}, "mandolin": {"percent": 28.0, "threshold": 50.0, "present": false}, "organ": {"percent": 22.8, "threshold": 50.0, "present": false}, "piano": {"percent": 0.6, "threshold": 50.0, "present": false}, "saxophone": {"percent": 34.3, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 12.3, "threshold": 50.0, "present": false}, "trombone": {"percent": 31.3, "threshold": 50.0, "present": false}, "trumpet": {"percent": 27.8, "threshold": 50.0, "present": false}, "ukulele": {"percent": 36.7, "threshold": 50.0, "present": false}, "violin": {"percent": 46.5, "threshold": 50.0, "present": false}, "voice": {"percent": 82.4, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 12.3, "banjo": 23.5, "bass": 4.0, "cello": 0.9, "clarinet": 1.0, "cymbals": 55.7, "drums": 86.4, "flute": 1.5, "guitar": 93.0, "mallet_percussion": 1.9, "mandolin": 2.4, "organ": 2.1, "piano": 0.2, "saxophone": 36.5, "synthesizer": 5.6, "trombone": 15.2, "trumpet": 17.7, "ukulele": 15.2, "violin": 1.3, "voice": 92.5}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 17.7, "banjo": 68.7, "bass": 7.8, "cello": 0.2, "clarinet": 3.6, "cymbals": 33.3, "drums": 92.2, "flute": 1.1, "guitar": 95.8, "mallet_percussion": 4.2, "mandolin": 19.5, "organ": 0.4, "piano": 1.4, "saxophone": 17.3, "synthesizer": 33.1, "trombone": 20.6, "trumpet": 27.3, "ukulele": 23.4, "violin": 7.3, "voice": 59.7}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 26.4, "banjo": 53.4, "bass": 3.3, "cello": 22.4, "clarinet": 5.9, "cymbals": 16.2, "drums": 54.3, "flute": 7.4, "guitar": 62.1, "mallet_percussion": 19.5, "mandolin": 28.0, "organ": 22.8, "piano": 0.6, "saxophone": 34.3, "synthesizer": 12.3, "trombone": 31.3, "trumpet": 27.8, "ukulele": 36.7, "violin": 46.5, "voice": 82.4}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 68.7, "threshold": 48.3, "present": true}, "banjo": {"percent": 38.6, "threshold": 54.4, "present": false}, "bass": {"percent": 4.1, "threshold": 45.2, "present": false}, "cello": {"percent": 29.0, "threshold": 47.2, "present": false}, "clarinet": {"percent": 12.3, "threshold": 58.5, "present": false}, "cymbals": {"percent": 11.7, "threshold": 50.4, "present": false}, "drums": {"percent": 32.3, "threshold": 47.9, "present": false}, "flute": {"percent": 4.4, "threshold": 54.9, "present": false}, "guitar": {"percent": 88.3, "threshold": 35.1, "present": true}, "mallet_percussion": {"percent": 5.2, "threshold": 38.4, "present": false}, "mandolin": {"percent": 41.8, "threshold": 65.9, "present": false}, "organ": {"percent": 9.6, "threshold": 36.3, "present": false}, "piano": {"percent": 0.4, "threshold": 38.2, "present": false}, "saxophone": {"percent": 45.0, "threshold": 45.4, "present": false}, "synthesizer": {"percent": 2.6, "threshold": 35.8, "present": false}, "trombone": {"percent": 40.1, "threshold": 57.0, "present": false}, "trumpet": {"percent": 53.9, "threshold": 40.0, "present": true}, "ukulele": {"percent": 67.0, "threshold": 70.9, "present": false}, "violin": {"percent": 27.4, "threshold": 37.1, "present": false}, "voice": {"percent": 94.4, "threshold": 63.1, "present": true}}, "LSTM": {"accordion": {"percent": 74.7, "threshold": 58.9, "present": true}, "banjo": {"percent": 64.5, "threshold": 42.6, "present": true}, "bass": {"percent": 1.4, "threshold": 53.9, "present": false}, "cello": {"percent": 21.1, "threshold": 51.7, "present": false}, "clarinet": {"percent": 6.0, "threshold": 41.3, "present": false}, "cymbals": {"percent": 1.3, "threshold": 42.6, "present": false}, "drums": {"percent": 0.5, "threshold": 35.4, "present": false}, "flute": {"percent": 44.8, "threshold": 37.5, "present": true}, "guitar": {"percent": 99.1, "threshold": 38.3, "present": true}, "mallet_percussion": {"percent": 0.6, "threshold": 50.7, "present": false}, "mandolin": {"percent": 60.4, "threshold": 36.3, "present": true}, "organ": {"percent": 7.1, "threshold": 44.3, "present": false}, "piano": {"percent": 4.3, "threshold": 56.2, "present": false}, "saxophone": {"percent": 10.1, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 0.6, "threshold": 38.3, "present": false}, "trombone": {"percent": 15.8, "threshold": 54.2, "present": false}, "trumpet": {"percent": 36.8, "threshold": 42.6, "present": false}, "ukulele": {"percent": 76.4, "threshold": 60.6, "present": true}, "violin": {"percent": 15.0, "threshold": 64.5, "present": false}, "voice": {"percent": 46.4, "threshold": 35.6, "present": true}}, "RNN": {"accordion": {"percent": 27.7, "threshold": 52.1, "present": false}, "banjo": {"percent": 52.1, "threshold": 70.6, "present": false}, "bass": {"percent": 1.2, "threshold": 50.2, "present": false}, "cello": {"percent": 11.4, "threshold": 50.3, "present": false}, "clarinet": {"percent": 6.0, "threshold": 39.2, "present": false}, "cymbals": {"percent": 1.9, "threshold": 37.5, "present": false}, "drums": {"percent": 22.3, "threshold": 35.4, "present": false}, "flute": {"percent": 17.4, "threshold": 51.6, "present": false}, "guitar": {"percent": 60.5, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 6.0, "threshold": 45.6, "present": false}, "mandolin": {"percent": 21.8, "threshold": 62.4, "present": false}, "organ": {"percent": 15.9, "threshold": 38.2, "present": false}, "piano": {"percent": 0.3, "threshold": 57.6, "present": false}, "saxophone": {"percent": 9.5, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 3.7, "threshold": 35.3, "present": false}, "trombone": {"percent": 28.5, "threshold": 48.8, "present": false}, "trumpet": {"percent": 40.1, "threshold": 46.8, "present": false}, "ukulele": {"percent": 28.8, "threshold": 57.9, "present": false}, "violin": {"percent": 41.2, "threshold": 37.2, "present": true}, "voice": {"percent": 74.7, "threshold": 40.1, "present": true}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 68.7, "banjo": 38.6, "bass": 4.1, "cello": 29.0, "clarinet": 12.3, "cymbals": 11.7, "drums": 32.3, "flute": 4.4, "guitar": 88.3, "mallet_percussion": 5.2, "mandolin": 41.8, "organ": 9.6, "piano": 0.4, "saxophone": 45.0, "synthesizer": 2.6, "trombone": 40.1, "trumpet": 53.9, "ukulele": 67.0, "violin": 27.4, "voice": 94.4}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 74.7, "banjo": 64.5, "bass": 1.4, "cello": 21.1, "clarinet": 6.0, "cymbals": 1.3, "drums": 0.5, "flute": 44.8, "guitar": 99.1, "mallet_percussion": 0.6, "mandolin": 60.4, "organ": 7.1, "piano": 4.3, "saxophone": 10.1, "synthesizer": 0.6, "trombone": 15.8, "trumpet": 36.8, "ukulele": 76.4, "violin": 15.0, "voice": 46.4}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 27.7, "banjo": 52.1, "bass": 1.2, "cello": 11.4, "clarinet": 6.0, "cymbals": 1.9, "drums": 22.3, "flute": 17.4, "guitar": 60.5, "mallet_percussion": 6.0, "mandolin": 21.8, "organ": 15.9, "piano": 0.3, "saxophone": 9.5, "synthesizer": 3.7, "trombone": 28.5, "trumpet": 40.1, "ukulele": 28.8, "violin": 41.2, "voice": 74.7}}]}}, {"key": "026913_211200", "category": "Keman + Vokal", "subtitle": "Keman VAR · Vokal VAR · Gitar YOK", "artist": "Ergo Phizmiz & Cozy Ray and the Hopping Gethsemanes", "title": "Pogogiff", "license": "CC", "file": "026913_211200.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/026913_211200.ogg", "audioRelative": "../dataset/openmic-2018/audio/026/026913_211200.ogg", "bars": [0.534, 0.442, 0.563, 0.607, 0.799, 0.606, 0.526, 0.71, 0.685, 0.651, 0.652, 0.714, 0.557, 0.522, 0.724, 0.656, 0.591, 0.596, 0.639, 0.632, 0.501, 0.452, 0.483, 0.448, 0.721, 0.835, 0.651, 0.59, 0.714, 0.895, 0.712, 0.473, 1.0, 0.925, 0.68, 0.87, 0.92, 0.743, 0.798, 0.767, 0.829, 0.908, 0.525, 0.904, 0.709, 0.671, 0.604, 0.856, 0.778, 0.673, 0.842, 0.777, 0.72, 0.673, 0.762, 0.718, 0.621, 0.804, 0.801, 0.649, 0.519, 0.733, 0.733, 0.604, 0.621, 0.676, 0.707, 0.868, 0.927, 0.821, 0.777, 0.604], "truth": {"guitar": "YOK", "piano": "Bilinmiyor", "violin": "VAR", "voice": "VAR"}, "truthAll": {"guitar": "YOK", "saxophone": "YOK", "violin": "VAR", "voice": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 3.7, "threshold": 53.9, "present": false}, "piano": {"percent": 47.2, "threshold": 51.0, "present": false}, "violin": {"percent": 80.4, "threshold": 50.6, "present": true}, "voice": {"percent": 98.0, "threshold": 45.2, "present": true}}, "LSTM": {"guitar": {"percent": 35.3, "threshold": 37.0, "present": false}, "piano": {"percent": 44.3, "threshold": 43.5, "present": true}, "violin": {"percent": 74.4, "threshold": 35.8, "present": true}, "voice": {"percent": 92.3, "threshold": 52.4, "present": true}}, "RNN": {"guitar": {"percent": 15.6, "threshold": 40.3, "present": false}, "piano": {"percent": 88.9, "threshold": 50.5, "present": true}, "violin": {"percent": 47.7, "threshold": 42.1, "present": true}, "voice": {"percent": 20.7, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.8, "threshold": 50.0, "present": false}, "piano": {"percent": 6.4, "threshold": 50.0, "present": false}, "violin": {"percent": 4.0, "threshold": 50.0, "present": false}, "voice": {"percent": 95.6, "threshold": 50.0, "present": true}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 3.7, "piano": 47.2, "violin": 80.4, "voice": 98.0}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 35.3, "piano": 44.3, "violin": 74.4, "voice": 92.3}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 15.6, "piano": 88.9, "violin": 47.7, "voice": 20.7}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 21.6, "threshold": 50.0, "present": false}, "banjo": {"percent": 37.6, "threshold": 50.0, "present": false}, "bass": {"percent": 0.9, "threshold": 50.0, "present": false}, "cello": {"percent": 68.0, "threshold": 50.0, "present": true}, "clarinet": {"percent": 41.9, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.7, "threshold": 50.0, "present": false}, "drums": {"percent": 1.1, "threshold": 50.0, "present": false}, "flute": {"percent": 42.9, "threshold": 50.0, "present": false}, "guitar": {"percent": 56.8, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 12.4, "threshold": 50.0, "present": false}, "mandolin": {"percent": 22.0, "threshold": 50.0, "present": false}, "organ": {"percent": 34.8, "threshold": 50.0, "present": false}, "piano": {"percent": 92.1, "threshold": 50.0, "present": true}, "saxophone": {"percent": 45.3, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 7.6, "threshold": 50.0, "present": false}, "trombone": {"percent": 24.8, "threshold": 50.0, "present": false}, "trumpet": {"percent": 23.2, "threshold": 50.0, "present": false}, "ukulele": {"percent": 12.0, "threshold": 50.0, "present": false}, "violin": {"percent": 67.6, "threshold": 50.0, "present": true}, "voice": {"percent": 66.0, "threshold": 50.0, "present": true}}, "LSTM": {"accordion": {"percent": 35.4, "threshold": 50.0, "present": false}, "banjo": {"percent": 12.4, "threshold": 50.0, "present": false}, "bass": {"percent": 0.5, "threshold": 50.0, "present": false}, "cello": {"percent": 88.5, "threshold": 50.0, "present": true}, "clarinet": {"percent": 16.9, "threshold": 50.0, "present": false}, "cymbals": {"percent": 1.5, "threshold": 50.0, "present": false}, "drums": {"percent": 2.6, "threshold": 50.0, "present": false}, "flute": {"percent": 47.9, "threshold": 50.0, "present": false}, "guitar": {"percent": 0.7, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 26.9, "threshold": 50.0, "present": false}, "mandolin": {"percent": 22.1, "threshold": 50.0, "present": false}, "organ": {"percent": 45.9, "threshold": 50.0, "present": false}, "piano": {"percent": 95.3, "threshold": 50.0, "present": true}, "saxophone": {"percent": 41.7, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 10.0, "threshold": 50.0, "present": false}, "trombone": {"percent": 24.7, "threshold": 50.0, "present": false}, "trumpet": {"percent": 44.0, "threshold": 50.0, "present": false}, "ukulele": {"percent": 6.9, "threshold": 50.0, "present": false}, "violin": {"percent": 96.8, "threshold": 50.0, "present": true}, "voice": {"percent": 80.0, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 17.8, "threshold": 50.0, "present": false}, "banjo": {"percent": 18.9, "threshold": 50.0, "present": false}, "bass": {"percent": 2.9, "threshold": 50.0, "present": false}, "cello": {"percent": 79.9, "threshold": 50.0, "present": true}, "clarinet": {"percent": 28.3, "threshold": 50.0, "present": false}, "cymbals": {"percent": 4.1, "threshold": 50.0, "present": false}, "drums": {"percent": 10.8, "threshold": 50.0, "present": false}, "flute": {"percent": 42.2, "threshold": 50.0, "present": false}, "guitar": {"percent": 14.5, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 27.8, "threshold": 50.0, "present": false}, "mandolin": {"percent": 23.2, "threshold": 50.0, "present": false}, "organ": {"percent": 67.1, "threshold": 50.0, "present": true}, "piano": {"percent": 84.2, "threshold": 50.0, "present": true}, "saxophone": {"percent": 48.4, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 41.2, "threshold": 50.0, "present": false}, "trombone": {"percent": 37.3, "threshold": 50.0, "present": false}, "trumpet": {"percent": 40.3, "threshold": 50.0, "present": false}, "ukulele": {"percent": 14.8, "threshold": 50.0, "present": false}, "violin": {"percent": 85.0, "threshold": 50.0, "present": true}, "voice": {"percent": 79.9, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 21.6, "banjo": 37.6, "bass": 0.9, "cello": 68.0, "clarinet": 41.9, "cymbals": 0.7, "drums": 1.1, "flute": 42.9, "guitar": 56.8, "mallet_percussion": 12.4, "mandolin": 22.0, "organ": 34.8, "piano": 92.1, "saxophone": 45.3, "synthesizer": 7.6, "trombone": 24.8, "trumpet": 23.2, "ukulele": 12.0, "violin": 67.6, "voice": 66.0}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 35.4, "banjo": 12.4, "bass": 0.5, "cello": 88.5, "clarinet": 16.9, "cymbals": 1.5, "drums": 2.6, "flute": 47.9, "guitar": 0.7, "mallet_percussion": 26.9, "mandolin": 22.1, "organ": 45.9, "piano": 95.3, "saxophone": 41.7, "synthesizer": 10.0, "trombone": 24.7, "trumpet": 44.0, "ukulele": 6.9, "violin": 96.8, "voice": 80.0}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 17.8, "banjo": 18.9, "bass": 2.9, "cello": 79.9, "clarinet": 28.3, "cymbals": 4.1, "drums": 10.8, "flute": 42.2, "guitar": 14.5, "mallet_percussion": 27.8, "mandolin": 23.2, "organ": 67.1, "piano": 84.2, "saxophone": 48.4, "synthesizer": 41.2, "trombone": 37.3, "trumpet": 40.3, "ukulele": 14.8, "violin": 85.0, "voice": 79.9}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 35.3, "threshold": 48.3, "present": false}, "banjo": {"percent": 54.1, "threshold": 54.4, "present": false}, "bass": {"percent": 2.5, "threshold": 45.2, "present": false}, "cello": {"percent": 37.3, "threshold": 47.2, "present": false}, "clarinet": {"percent": 45.8, "threshold": 58.5, "present": false}, "cymbals": {"percent": 0.2, "threshold": 50.4, "present": false}, "drums": {"percent": 0.0, "threshold": 47.9, "present": false}, "flute": {"percent": 47.7, "threshold": 54.9, "present": false}, "guitar": {"percent": 35.9, "threshold": 35.1, "present": true}, "mallet_percussion": {"percent": 17.3, "threshold": 38.4, "present": false}, "mandolin": {"percent": 29.2, "threshold": 65.9, "present": false}, "organ": {"percent": 14.0, "threshold": 36.3, "present": false}, "piano": {"percent": 40.1, "threshold": 38.2, "present": true}, "saxophone": {"percent": 5.8, "threshold": 45.4, "present": false}, "synthesizer": {"percent": 0.7, "threshold": 35.8, "present": false}, "trombone": {"percent": 8.9, "threshold": 57.0, "present": false}, "trumpet": {"percent": 6.4, "threshold": 40.0, "present": false}, "ukulele": {"percent": 25.1, "threshold": 70.9, "present": false}, "violin": {"percent": 37.4, "threshold": 37.1, "present": true}, "voice": {"percent": 84.5, "threshold": 63.1, "present": true}}, "LSTM": {"accordion": {"percent": 44.4, "threshold": 58.9, "present": false}, "banjo": {"percent": 45.8, "threshold": 42.6, "present": true}, "bass": {"percent": 3.3, "threshold": 53.9, "present": false}, "cello": {"percent": 62.6, "threshold": 51.7, "present": true}, "clarinet": {"percent": 23.0, "threshold": 41.3, "present": false}, "cymbals": {"percent": 0.1, "threshold": 42.6, "present": false}, "drums": {"percent": 1.0, "threshold": 35.4, "present": false}, "flute": {"percent": 36.0, "threshold": 37.5, "present": false}, "guitar": {"percent": 39.8, "threshold": 38.3, "present": true}, "mallet_percussion": {"percent": 49.6, "threshold": 50.7, "present": false}, "mandolin": {"percent": 36.5, "threshold": 36.3, "present": true}, "organ": {"percent": 25.3, "threshold": 44.3, "present": false}, "piano": {"percent": 37.1, "threshold": 56.2, "present": false}, "saxophone": {"percent": 4.6, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 12.0, "threshold": 38.3, "present": false}, "trombone": {"percent": 3.2, "threshold": 54.2, "present": false}, "trumpet": {"percent": 3.2, "threshold": 42.6, "present": false}, "ukulele": {"percent": 51.7, "threshold": 60.6, "present": false}, "violin": {"percent": 64.7, "threshold": 64.5, "present": true}, "voice": {"percent": 62.1, "threshold": 35.6, "present": true}}, "RNN": {"accordion": {"percent": 35.1, "threshold": 52.1, "present": false}, "banjo": {"percent": 35.3, "threshold": 70.6, "present": false}, "bass": {"percent": 8.4, "threshold": 50.2, "present": false}, "cello": {"percent": 68.5, "threshold": 50.3, "present": true}, "clarinet": {"percent": 44.8, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.3, "threshold": 37.5, "present": false}, "drums": {"percent": 1.9, "threshold": 35.4, "present": false}, "flute": {"percent": 51.2, "threshold": 51.6, "present": false}, "guitar": {"percent": 16.0, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 57.9, "threshold": 45.6, "present": true}, "mandolin": {"percent": 30.2, "threshold": 62.4, "present": false}, "organ": {"percent": 51.7, "threshold": 38.2, "present": true}, "piano": {"percent": 90.7, "threshold": 57.6, "present": true}, "saxophone": {"percent": 22.1, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 35.1, "threshold": 35.3, "present": false}, "trombone": {"percent": 32.0, "threshold": 48.8, "present": false}, "trumpet": {"percent": 29.8, "threshold": 46.8, "present": false}, "ukulele": {"percent": 23.7, "threshold": 57.9, "present": false}, "violin": {"percent": 47.7, "threshold": 37.2, "present": true}, "voice": {"percent": 51.6, "threshold": 40.1, "present": true}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 35.3, "banjo": 54.1, "bass": 2.5, "cello": 37.3, "clarinet": 45.8, "cymbals": 0.2, "drums": 0.0, "flute": 47.7, "guitar": 35.9, "mallet_percussion": 17.3, "mandolin": 29.2, "organ": 14.0, "piano": 40.1, "saxophone": 5.8, "synthesizer": 0.7, "trombone": 8.9, "trumpet": 6.4, "ukulele": 25.1, "violin": 37.4, "voice": 84.5}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 44.4, "banjo": 45.8, "bass": 3.3, "cello": 62.6, "clarinet": 23.0, "cymbals": 0.1, "drums": 1.0, "flute": 36.0, "guitar": 39.8, "mallet_percussion": 49.6, "mandolin": 36.5, "organ": 25.3, "piano": 37.1, "saxophone": 4.6, "synthesizer": 12.0, "trombone": 3.2, "trumpet": 3.2, "ukulele": 51.7, "violin": 64.7, "voice": 62.1}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 35.1, "banjo": 35.3, "bass": 8.4, "cello": 68.5, "clarinet": 44.8, "cymbals": 0.3, "drums": 1.9, "flute": 51.2, "guitar": 16.0, "mallet_percussion": 57.9, "mandolin": 30.2, "organ": 51.7, "piano": 90.7, "saxophone": 22.1, "synthesizer": 35.1, "trombone": 32.0, "trumpet": 29.8, "ukulele": 23.7, "violin": 47.7, "voice": 51.6}}]}}, {"key": "053929_184320", "category": "Piyano + Keman", "subtitle": "Piyano VAR · Keman VAR · Gitar YOK", "artist": "Jared C. Balogh", "title": "ROSE", "license": "CC", "file": "053929_184320.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/053929_184320.ogg", "audioRelative": "../dataset/openmic-2018/audio/053/053929_184320.ogg", "bars": [0.549, 0.568, 0.888, 0.691, 0.592, 0.515, 0.379, 0.181, 0.157, 0.154, 0.204, 0.12, 0.39, 0.529, 0.397, 0.568, 0.496, 0.656, 0.624, 0.336, 0.158, 0.289, 0.201, 0.502, 0.475, 0.521, 0.608, 0.671, 1.0, 0.764, 0.749, 0.546, 0.756, 0.392, 0.62, 0.745, 0.49, 0.372, 0.67, 0.805, 0.561, 0.719, 0.683, 0.806, 0.582, 0.391, 0.161, 0.12, 0.12, 0.12, 0.12, 0.341, 0.575, 0.655, 0.857, 0.673, 0.576, 0.507, 0.334, 0.187, 0.147, 0.152, 0.183, 0.12, 0.423, 0.466, 0.426, 0.579, 0.558, 0.66, 0.639, 0.332], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "VAR", "voice": "Bilinmiyor"}, "truthAll": {"bass": "YOK", "guitar": "YOK", "mallet_percussion": "YOK", "piano": "VAR", "violin": "VAR"}, "predictions": {"CNN": {"guitar": {"percent": 0.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.8, "threshold": 51.0, "present": true}, "violin": {"percent": 31.5, "threshold": 50.6, "present": false}, "voice": {"percent": 0.0, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 3.9, "threshold": 37.0, "present": false}, "piano": {"percent": 98.9, "threshold": 43.5, "present": true}, "violin": {"percent": 67.0, "threshold": 35.8, "present": true}, "voice": {"percent": 1.5, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.6, "threshold": 40.3, "present": false}, "piano": {"percent": 98.9, "threshold": 50.5, "present": true}, "violin": {"percent": 53.4, "threshold": 42.1, "present": true}, "voice": {"percent": 6.6, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 0.7, "threshold": 50.0, "present": false}, "piano": {"percent": 99.4, "threshold": 50.0, "present": true}, "violin": {"percent": 82.0, "threshold": 50.0, "present": true}, "voice": {"percent": 2.5, "threshold": 50.0, "present": false}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 0.1, "piano": 99.8, "violin": 31.5, "voice": 0.0}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 3.9, "piano": 98.9, "violin": 67.0, "voice": 1.5}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 6.6, "piano": 98.9, "violin": 53.4, "voice": 6.6}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 27.6, "threshold": 50.0, "present": false}, "banjo": {"percent": 34.7, "threshold": 50.0, "present": false}, "bass": {"percent": 4.3, "threshold": 50.0, "present": false}, "cello": {"percent": 54.9, "threshold": 50.0, "present": true}, "clarinet": {"percent": 38.1, "threshold": 50.0, "present": false}, "cymbals": {"percent": 0.3, "threshold": 50.0, "present": false}, "drums": {"percent": 0.2, "threshold": 50.0, "present": false}, "flute": {"percent": 38.7, "threshold": 50.0, "present": false}, "guitar": {"percent": 47.9, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 57.7, "threshold": 50.0, "present": true}, "mandolin": {"percent": 41.2, "threshold": 50.0, "present": false}, "organ": {"percent": 1.3, "threshold": 50.0, "present": false}, "piano": {"percent": 99.9, "threshold": 50.0, "present": true}, "saxophone": {"percent": 35.4, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 42.5, "threshold": 50.0, "present": false}, "trombone": {"percent": 20.0, "threshold": 50.0, "present": false}, "trumpet": {"percent": 23.3, "threshold": 50.0, "present": false}, "ukulele": {"percent": 9.7, "threshold": 50.0, "present": false}, "violin": {"percent": 77.3, "threshold": 50.0, "present": true}, "voice": {"percent": 0.4, "threshold": 50.0, "present": false}}, "LSTM": {"accordion": {"percent": 17.2, "threshold": 50.0, "present": false}, "banjo": {"percent": 7.3, "threshold": 50.0, "present": false}, "bass": {"percent": 2.0, "threshold": 50.0, "present": false}, "cello": {"percent": 86.0, "threshold": 50.0, "present": true}, "clarinet": {"percent": 59.0, "threshold": 50.0, "present": true}, "cymbals": {"percent": 0.8, "threshold": 50.0, "present": false}, "drums": {"percent": 1.7, "threshold": 50.0, "present": false}, "flute": {"percent": 62.2, "threshold": 50.0, "present": true}, "guitar": {"percent": 3.2, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 21.1, "threshold": 50.0, "present": false}, "mandolin": {"percent": 8.7, "threshold": 50.0, "present": false}, "organ": {"percent": 56.5, "threshold": 50.0, "present": true}, "piano": {"percent": 97.2, "threshold": 50.0, "present": true}, "saxophone": {"percent": 49.1, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 76.5, "threshold": 50.0, "present": true}, "trombone": {"percent": 52.5, "threshold": 50.0, "present": true}, "trumpet": {"percent": 45.8, "threshold": 50.0, "present": false}, "ukulele": {"percent": 1.6, "threshold": 50.0, "present": false}, "violin": {"percent": 82.6, "threshold": 50.0, "present": true}, "voice": {"percent": 31.1, "threshold": 50.0, "present": false}}, "RNN": {"accordion": {"percent": 9.9, "threshold": 50.0, "present": false}, "banjo": {"percent": 25.4, "threshold": 50.0, "present": false}, "bass": {"percent": 13.1, "threshold": 50.0, "present": false}, "cello": {"percent": 49.3, "threshold": 50.0, "present": false}, "clarinet": {"percent": 44.7, "threshold": 50.0, "present": false}, "cymbals": {"percent": 2.6, "threshold": 50.0, "present": false}, "drums": {"percent": 9.8, "threshold": 50.0, "present": false}, "flute": {"percent": 42.7, "threshold": 50.0, "present": false}, "guitar": {"percent": 32.1, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 47.1, "threshold": 50.0, "present": false}, "mandolin": {"percent": 27.0, "threshold": 50.0, "present": false}, "organ": {"percent": 42.7, "threshold": 50.0, "present": false}, "piano": {"percent": 96.7, "threshold": 50.0, "present": true}, "saxophone": {"percent": 41.0, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 78.9, "threshold": 50.0, "present": true}, "trombone": {"percent": 31.3, "threshold": 50.0, "present": false}, "trumpet": {"percent": 24.3, "threshold": 50.0, "present": false}, "ukulele": {"percent": 13.6, "threshold": 50.0, "present": false}, "violin": {"percent": 33.6, "threshold": 50.0, "present": false}, "voice": {"percent": 21.8, "threshold": 50.0, "present": false}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 27.6, "banjo": 34.7, "bass": 4.3, "cello": 54.9, "clarinet": 38.1, "cymbals": 0.3, "drums": 0.2, "flute": 38.7, "guitar": 47.9, "mallet_percussion": 57.7, "mandolin": 41.2, "organ": 1.3, "piano": 99.9, "saxophone": 35.4, "synthesizer": 42.5, "trombone": 20.0, "trumpet": 23.3, "ukulele": 9.7, "violin": 77.3, "voice": 0.4}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 17.2, "banjo": 7.3, "bass": 2.0, "cello": 86.0, "clarinet": 59.0, "cymbals": 0.8, "drums": 1.7, "flute": 62.2, "guitar": 3.2, "mallet_percussion": 21.1, "mandolin": 8.7, "organ": 56.5, "piano": 97.2, "saxophone": 49.1, "synthesizer": 76.5, "trombone": 52.5, "trumpet": 45.8, "ukulele": 1.6, "violin": 82.6, "voice": 31.1}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 9.9, "banjo": 25.4, "bass": 13.1, "cello": 49.3, "clarinet": 44.7, "cymbals": 2.6, "drums": 9.8, "flute": 42.7, "guitar": 32.1, "mallet_percussion": 47.1, "mandolin": 27.0, "organ": 42.7, "piano": 96.7, "saxophone": 41.0, "synthesizer": 78.9, "trombone": 31.3, "trumpet": 24.3, "ukulele": 13.6, "violin": 33.6, "voice": 21.8}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 44.4, "threshold": 48.3, "present": false}, "banjo": {"percent": 12.5, "threshold": 54.4, "present": false}, "bass": {"percent": 20.2, "threshold": 45.2, "present": false}, "cello": {"percent": 70.9, "threshold": 47.2, "present": true}, "clarinet": {"percent": 62.0, "threshold": 58.5, "present": true}, "cymbals": {"percent": 1.0, "threshold": 50.4, "present": false}, "drums": {"percent": 0.3, "threshold": 47.9, "present": false}, "flute": {"percent": 88.6, "threshold": 54.9, "present": true}, "guitar": {"percent": 10.0, "threshold": 35.1, "present": false}, "mallet_percussion": {"percent": 20.3, "threshold": 38.4, "present": false}, "mandolin": {"percent": 19.2, "threshold": 65.9, "present": false}, "organ": {"percent": 25.7, "threshold": 36.3, "present": false}, "piano": {"percent": 99.0, "threshold": 38.2, "present": true}, "saxophone": {"percent": 52.5, "threshold": 45.4, "present": true}, "synthesizer": {"percent": 40.8, "threshold": 35.8, "present": true}, "trombone": {"percent": 28.8, "threshold": 57.0, "present": false}, "trumpet": {"percent": 23.3, "threshold": 40.0, "present": false}, "ukulele": {"percent": 8.7, "threshold": 70.9, "present": false}, "violin": {"percent": 72.3, "threshold": 37.1, "present": true}, "voice": {"percent": 0.5, "threshold": 63.1, "present": false}}, "LSTM": {"accordion": {"percent": 12.8, "threshold": 58.9, "present": false}, "banjo": {"percent": 4.8, "threshold": 42.6, "present": false}, "bass": {"percent": 5.3, "threshold": 53.9, "present": false}, "cello": {"percent": 68.4, "threshold": 51.7, "present": true}, "clarinet": {"percent": 75.3, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.0, "threshold": 42.6, "present": false}, "drums": {"percent": 0.1, "threshold": 35.4, "present": false}, "flute": {"percent": 71.2, "threshold": 37.5, "present": true}, "guitar": {"percent": 5.3, "threshold": 38.3, "present": false}, "mallet_percussion": {"percent": 64.9, "threshold": 50.7, "present": true}, "mandolin": {"percent": 21.0, "threshold": 36.3, "present": false}, "organ": {"percent": 94.6, "threshold": 44.3, "present": true}, "piano": {"percent": 99.6, "threshold": 56.2, "present": true}, "saxophone": {"percent": 16.3, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 48.0, "threshold": 38.3, "present": true}, "trombone": {"percent": 22.4, "threshold": 54.2, "present": false}, "trumpet": {"percent": 14.4, "threshold": 42.6, "present": false}, "ukulele": {"percent": 3.8, "threshold": 60.6, "present": false}, "violin": {"percent": 44.9, "threshold": 64.5, "present": false}, "voice": {"percent": 3.8, "threshold": 35.6, "present": false}}, "RNN": {"accordion": {"percent": 21.3, "threshold": 52.1, "present": false}, "banjo": {"percent": 5.3, "threshold": 70.6, "present": false}, "bass": {"percent": 14.7, "threshold": 50.2, "present": false}, "cello": {"percent": 63.4, "threshold": 50.3, "present": true}, "clarinet": {"percent": 64.9, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.1, "threshold": 37.5, "present": false}, "drums": {"percent": 0.3, "threshold": 35.4, "present": false}, "flute": {"percent": 60.9, "threshold": 51.6, "present": true}, "guitar": {"percent": 14.6, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 56.0, "threshold": 45.6, "present": true}, "mandolin": {"percent": 15.1, "threshold": 62.4, "present": false}, "organ": {"percent": 66.1, "threshold": 38.2, "present": true}, "piano": {"percent": 99.1, "threshold": 57.6, "present": true}, "saxophone": {"percent": 25.6, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 40.7, "threshold": 35.3, "present": true}, "trombone": {"percent": 45.3, "threshold": 48.8, "present": false}, "trumpet": {"percent": 35.7, "threshold": 46.8, "present": false}, "ukulele": {"percent": 4.4, "threshold": 57.9, "present": false}, "violin": {"percent": 38.1, "threshold": 37.2, "present": true}, "voice": {"percent": 21.5, "threshold": 40.1, "present": false}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 44.4, "banjo": 12.5, "bass": 20.2, "cello": 70.9, "clarinet": 62.0, "cymbals": 1.0, "drums": 0.3, "flute": 88.6, "guitar": 10.0, "mallet_percussion": 20.3, "mandolin": 19.2, "organ": 25.7, "piano": 99.0, "saxophone": 52.5, "synthesizer": 40.8, "trombone": 28.8, "trumpet": 23.3, "ukulele": 8.7, "violin": 72.3, "voice": 0.5}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 12.8, "banjo": 4.8, "bass": 5.3, "cello": 68.4, "clarinet": 75.3, "cymbals": 0.0, "drums": 0.1, "flute": 71.2, "guitar": 5.3, "mallet_percussion": 64.9, "mandolin": 21.0, "organ": 94.6, "piano": 99.6, "saxophone": 16.3, "synthesizer": 48.0, "trombone": 22.4, "trumpet": 14.4, "ukulele": 3.8, "violin": 44.9, "voice": 3.8}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 21.3, "banjo": 5.3, "bass": 14.7, "cello": 63.4, "clarinet": 64.9, "cymbals": 0.1, "drums": 0.3, "flute": 60.9, "guitar": 14.6, "mallet_percussion": 56.0, "mandolin": 15.1, "organ": 66.1, "piano": 99.1, "saxophone": 25.6, "synthesizer": 40.7, "trombone": 45.3, "trumpet": 35.7, "ukulele": 4.4, "violin": 38.1, "voice": 21.5}}]}}, {"key": "091495_57600", "category": "Piyano + Keman (4 sınıf etiketli)", "subtitle": "Piyano VAR · Keman VAR · Gitar YOK · Vokal YOK", "artist": "Jared C. Balogh", "title": "Shadow Boxing", "license": "CC", "file": "091495_57600.ogg", "durationSeconds": 10.0, "windowsAnalyzed": 1, "audioServer": "/audio/091495_57600.ogg", "audioRelative": "../dataset/openmic-2018/audio/091/091495_57600.ogg", "bars": [0.648, 0.651, 0.64, 0.582, 0.608, 0.688, 0.643, 0.673, 0.613, 0.66, 0.607, 0.67, 0.567, 0.763, 0.731, 0.608, 0.758, 0.71, 0.8, 0.776, 0.824, 0.832, 0.849, 0.789, 0.784, 0.78, 0.839, 0.787, 0.75, 0.907, 0.886, 0.832, 0.656, 0.724, 0.651, 0.749, 0.648, 0.722, 0.65, 0.716, 0.711, 0.681, 0.733, 0.666, 0.669, 0.681, 0.643, 0.587, 0.75, 0.63, 0.726, 0.703, 0.687, 0.762, 0.694, 0.652, 0.762, 0.877, 0.801, 0.834, 0.782, 0.896, 0.937, 1.0, 0.89, 0.911, 0.757, 0.665, 0.734, 0.706, 0.694, 0.673], "truth": {"guitar": "YOK", "piano": "VAR", "violin": "VAR", "voice": "YOK"}, "truthAll": {"cello": "VAR", "guitar": "YOK", "organ": "YOK", "piano": "VAR", "violin": "VAR", "voice": "YOK"}, "predictions": {"CNN": {"guitar": {"percent": 9.1, "threshold": 53.9, "present": false}, "piano": {"percent": 99.4, "threshold": 51.0, "present": true}, "violin": {"percent": 35.1, "threshold": 50.6, "present": false}, "voice": {"percent": 4.9, "threshold": 45.2, "present": false}}, "LSTM": {"guitar": {"percent": 5.7, "threshold": 37.0, "present": false}, "piano": {"percent": 99.6, "threshold": 43.5, "present": true}, "violin": {"percent": 39.5, "threshold": 35.8, "present": true}, "voice": {"percent": 3.8, "threshold": 52.4, "present": false}}, "RNN": {"guitar": {"percent": 6.5, "threshold": 40.3, "present": false}, "piano": {"percent": 99.0, "threshold": 50.5, "present": true}, "violin": {"percent": 23.2, "threshold": 42.1, "present": false}, "voice": {"percent": 5.7, "threshold": 48.5, "present": false}}, "VGGish": {"guitar": {"percent": 2.9, "threshold": 50.0, "present": false}, "piano": {"percent": 96.4, "threshold": 50.0, "present": true}, "violin": {"percent": 11.7, "threshold": 50.0, "present": false}, "voice": {"percent": 2.9, "threshold": 50.0, "present": false}}}, "timelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 9.1, "piano": 99.4, "violin": 35.1, "voice": 4.9}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 5.7, "piano": 99.6, "violin": 39.5, "voice": 3.8}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"guitar": 6.5, "piano": 99.0, "violin": 23.2, "voice": 5.7}}]}, "oldPredictions": {"CNN": {"accordion": {"percent": 34.8, "threshold": 50.0, "present": false}, "banjo": {"percent": 20.2, "threshold": 50.0, "present": false}, "bass": {"percent": 11.2, "threshold": 50.0, "present": false}, "cello": {"percent": 73.6, "threshold": 50.0, "present": true}, "clarinet": {"percent": 54.4, "threshold": 50.0, "present": true}, "cymbals": {"percent": 0.5, "threshold": 50.0, "present": false}, "drums": {"percent": 0.8, "threshold": 50.0, "present": false}, "flute": {"percent": 37.9, "threshold": 50.0, "present": false}, "guitar": {"percent": 64.3, "threshold": 50.0, "present": true}, "mallet_percussion": {"percent": 20.3, "threshold": 50.0, "present": false}, "mandolin": {"percent": 23.0, "threshold": 50.0, "present": false}, "organ": {"percent": 33.3, "threshold": 50.0, "present": false}, "piano": {"percent": 99.8, "threshold": 50.0, "present": true}, "saxophone": {"percent": 63.4, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 13.4, "threshold": 50.0, "present": false}, "trombone": {"percent": 48.3, "threshold": 50.0, "present": false}, "trumpet": {"percent": 43.9, "threshold": 50.0, "present": false}, "ukulele": {"percent": 13.1, "threshold": 50.0, "present": false}, "violin": {"percent": 68.9, "threshold": 50.0, "present": true}, "voice": {"percent": 9.9, "threshold": 50.0, "present": false}}, "LSTM": {"accordion": {"percent": 38.0, "threshold": 50.0, "present": false}, "banjo": {"percent": 9.4, "threshold": 50.0, "present": false}, "bass": {"percent": 1.8, "threshold": 50.0, "present": false}, "cello": {"percent": 93.0, "threshold": 50.0, "present": true}, "clarinet": {"percent": 42.6, "threshold": 50.0, "present": false}, "cymbals": {"percent": 1.4, "threshold": 50.0, "present": false}, "drums": {"percent": 5.4, "threshold": 50.0, "present": false}, "flute": {"percent": 89.1, "threshold": 50.0, "present": true}, "guitar": {"percent": 4.8, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 66.5, "threshold": 50.0, "present": true}, "mandolin": {"percent": 13.2, "threshold": 50.0, "present": false}, "organ": {"percent": 59.9, "threshold": 50.0, "present": true}, "piano": {"percent": 95.6, "threshold": 50.0, "present": true}, "saxophone": {"percent": 88.4, "threshold": 50.0, "present": true}, "synthesizer": {"percent": 34.5, "threshold": 50.0, "present": false}, "trombone": {"percent": 78.6, "threshold": 50.0, "present": true}, "trumpet": {"percent": 80.0, "threshold": 50.0, "present": true}, "ukulele": {"percent": 1.5, "threshold": 50.0, "present": false}, "violin": {"percent": 91.2, "threshold": 50.0, "present": true}, "voice": {"percent": 87.0, "threshold": 50.0, "present": true}}, "RNN": {"accordion": {"percent": 10.5, "threshold": 50.0, "present": false}, "banjo": {"percent": 16.9, "threshold": 50.0, "present": false}, "bass": {"percent": 19.7, "threshold": 50.0, "present": false}, "cello": {"percent": 56.9, "threshold": 50.0, "present": true}, "clarinet": {"percent": 36.5, "threshold": 50.0, "present": false}, "cymbals": {"percent": 5.0, "threshold": 50.0, "present": false}, "drums": {"percent": 28.6, "threshold": 50.0, "present": false}, "flute": {"percent": 32.3, "threshold": 50.0, "present": false}, "guitar": {"percent": 31.0, "threshold": 50.0, "present": false}, "mallet_percussion": {"percent": 36.2, "threshold": 50.0, "present": false}, "mandolin": {"percent": 14.0, "threshold": 50.0, "present": false}, "organ": {"percent": 75.3, "threshold": 50.0, "present": true}, "piano": {"percent": 89.5, "threshold": 50.0, "present": true}, "saxophone": {"percent": 38.0, "threshold": 50.0, "present": false}, "synthesizer": {"percent": 67.9, "threshold": 50.0, "present": true}, "trombone": {"percent": 40.9, "threshold": 50.0, "present": false}, "trumpet": {"percent": 37.9, "threshold": 50.0, "present": false}, "ukulele": {"percent": 5.5, "threshold": 50.0, "present": false}, "violin": {"percent": 35.5, "threshold": 50.0, "present": false}, "voice": {"percent": 59.9, "threshold": 50.0, "present": true}}}, "oldTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 34.8, "banjo": 20.2, "bass": 11.2, "cello": 73.6, "clarinet": 54.4, "cymbals": 0.5, "drums": 0.8, "flute": 37.9, "guitar": 64.3, "mallet_percussion": 20.3, "mandolin": 23.0, "organ": 33.3, "piano": 99.8, "saxophone": 63.4, "synthesizer": 13.4, "trombone": 48.3, "trumpet": 43.9, "ukulele": 13.1, "violin": 68.9, "voice": 9.9}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 38.0, "banjo": 9.4, "bass": 1.8, "cello": 93.0, "clarinet": 42.6, "cymbals": 1.4, "drums": 5.4, "flute": 89.1, "guitar": 4.8, "mallet_percussion": 66.5, "mandolin": 13.2, "organ": 59.9, "piano": 95.6, "saxophone": 88.4, "synthesizer": 34.5, "trombone": 78.6, "trumpet": 80.0, "ukulele": 1.5, "violin": 91.2, "voice": 87.0}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 10.5, "banjo": 16.9, "bass": 19.7, "cello": 56.9, "clarinet": 36.5, "cymbals": 5.0, "drums": 28.6, "flute": 32.3, "guitar": 31.0, "mallet_percussion": 36.2, "mandolin": 14.0, "organ": 75.3, "piano": 89.5, "saxophone": 38.0, "synthesizer": 67.9, "trombone": 40.9, "trumpet": 37.9, "ukulele": 5.5, "violin": 35.5, "voice": 59.9}}]}, "tryPredictions": {"CNN": {"accordion": {"percent": 44.8, "threshold": 48.3, "present": false}, "banjo": {"percent": 7.0, "threshold": 54.4, "present": false}, "bass": {"percent": 23.2, "threshold": 45.2, "present": false}, "cello": {"percent": 76.6, "threshold": 47.2, "present": true}, "clarinet": {"percent": 76.8, "threshold": 58.5, "present": true}, "cymbals": {"percent": 0.8, "threshold": 50.4, "present": false}, "drums": {"percent": 0.5, "threshold": 47.9, "present": false}, "flute": {"percent": 76.2, "threshold": 54.9, "present": true}, "guitar": {"percent": 14.9, "threshold": 35.1, "present": false}, "mallet_percussion": {"percent": 12.2, "threshold": 38.4, "present": false}, "mandolin": {"percent": 9.4, "threshold": 65.9, "present": false}, "organ": {"percent": 35.1, "threshold": 36.3, "present": false}, "piano": {"percent": 98.3, "threshold": 38.2, "present": true}, "saxophone": {"percent": 76.0, "threshold": 45.4, "present": true}, "synthesizer": {"percent": 4.8, "threshold": 35.8, "present": false}, "trombone": {"percent": 43.1, "threshold": 57.0, "present": false}, "trumpet": {"percent": 41.3, "threshold": 40.0, "present": true}, "ukulele": {"percent": 3.6, "threshold": 70.9, "present": false}, "violin": {"percent": 51.5, "threshold": 37.1, "present": true}, "voice": {"percent": 4.1, "threshold": 63.1, "present": false}}, "LSTM": {"accordion": {"percent": 7.8, "threshold": 58.9, "present": false}, "banjo": {"percent": 1.4, "threshold": 42.6, "present": false}, "bass": {"percent": 6.6, "threshold": 53.9, "present": false}, "cello": {"percent": 46.2, "threshold": 51.7, "present": false}, "clarinet": {"percent": 68.2, "threshold": 41.3, "present": true}, "cymbals": {"percent": 0.0, "threshold": 42.6, "present": false}, "drums": {"percent": 0.2, "threshold": 35.4, "present": false}, "flute": {"percent": 52.2, "threshold": 37.5, "present": true}, "guitar": {"percent": 9.1, "threshold": 38.3, "present": false}, "mallet_percussion": {"percent": 55.6, "threshold": 50.7, "present": true}, "mandolin": {"percent": 6.6, "threshold": 36.3, "present": false}, "organ": {"percent": 96.8, "threshold": 44.3, "present": true}, "piano": {"percent": 99.7, "threshold": 56.2, "present": true}, "saxophone": {"percent": 7.9, "threshold": 36.4, "present": false}, "synthesizer": {"percent": 44.2, "threshold": 38.3, "present": true}, "trombone": {"percent": 24.5, "threshold": 54.2, "present": false}, "trumpet": {"percent": 14.0, "threshold": 42.6, "present": false}, "ukulele": {"percent": 1.0, "threshold": 60.6, "present": false}, "violin": {"percent": 23.3, "threshold": 64.5, "present": false}, "voice": {"percent": 4.4, "threshold": 35.6, "present": false}}, "RNN": {"accordion": {"percent": 22.0, "threshold": 52.1, "present": false}, "banjo": {"percent": 2.4, "threshold": 70.6, "present": false}, "bass": {"percent": 11.9, "threshold": 50.2, "present": false}, "cello": {"percent": 59.5, "threshold": 50.3, "present": true}, "clarinet": {"percent": 64.3, "threshold": 39.2, "present": true}, "cymbals": {"percent": 0.0, "threshold": 37.5, "present": false}, "drums": {"percent": 0.1, "threshold": 35.4, "present": false}, "flute": {"percent": 52.8, "threshold": 51.6, "present": true}, "guitar": {"percent": 11.2, "threshold": 62.2, "present": false}, "mallet_percussion": {"percent": 45.1, "threshold": 45.6, "present": false}, "mandolin": {"percent": 8.1, "threshold": 62.4, "present": false}, "organ": {"percent": 61.7, "threshold": 38.2, "present": true}, "piano": {"percent": 99.4, "threshold": 57.6, "present": true}, "saxophone": {"percent": 27.0, "threshold": 46.2, "present": false}, "synthesizer": {"percent": 29.8, "threshold": 35.3, "present": false}, "trombone": {"percent": 42.0, "threshold": 48.8, "present": false}, "trumpet": {"percent": 35.1, "threshold": 46.8, "present": false}, "ukulele": {"percent": 2.0, "threshold": 57.9, "present": false}, "violin": {"percent": 34.0, "threshold": 37.2, "present": false}, "voice": {"percent": 9.0, "threshold": 40.1, "present": false}}}, "tryTimelines": {"CNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 44.8, "banjo": 7.0, "bass": 23.2, "cello": 76.6, "clarinet": 76.8, "cymbals": 0.8, "drums": 0.5, "flute": 76.2, "guitar": 14.9, "mallet_percussion": 12.2, "mandolin": 9.4, "organ": 35.1, "piano": 98.3, "saxophone": 76.0, "synthesizer": 4.8, "trombone": 43.1, "trumpet": 41.3, "ukulele": 3.6, "violin": 51.5, "voice": 4.1}}], "LSTM": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 7.8, "banjo": 1.4, "bass": 6.6, "cello": 46.2, "clarinet": 68.2, "cymbals": 0.0, "drums": 0.2, "flute": 52.2, "guitar": 9.1, "mallet_percussion": 55.6, "mandolin": 6.6, "organ": 96.8, "piano": 99.7, "saxophone": 7.9, "synthesizer": 44.2, "trombone": 24.5, "trumpet": 14.0, "ukulele": 1.0, "violin": 23.3, "voice": 4.4}}], "RNN": [{"start": 0.0, "end": 10.0, "scores": {"accordion": 22.0, "banjo": 2.4, "bass": 11.9, "cello": 59.5, "clarinet": 64.3, "cymbals": 0.0, "drums": 0.1, "flute": 52.8, "guitar": 11.2, "mallet_percussion": 45.1, "mandolin": 8.1, "organ": 61.7, "piano": 99.4, "saxophone": 27.0, "synthesizer": 29.8, "trombone": 42.0, "trumpet": 35.1, "ukulele": 2.0, "violin": 34.0, "voice": 9.0}}]}}];
 const ORDER = ["guitar", "piano", "voice", "violin"];
-const LABELS = {"guitar": "Gitar", "piano": "Piyano", "violin": "Keman", "voice": "Vokal"};
+const OTHER_CLASSES = ["accordion", "banjo", "bass", "cello", "clarinet", "cymbals", "drums", "flute", "mallet_percussion", "mandolin", "organ", "saxophone", "synthesizer", "trombone", "trumpet", "ukulele"];
+const LABELS = {"accordion": "Akordeon", "banjo": "Banjo", "bass": "Bas", "cello": "Viyolonsel", "clarinet": "Klarnet", "cymbals": "Zil", "drums": "Davul", "flute": "Flüt", "guitar": "Gitar", "mallet_percussion": "Tokmaklı Vurmalılar", "mandolin": "Mandolin", "organ": "Org", "piano": "Piyano", "saxophone": "Saksafon", "synthesizer": "Sentezleyici", "trombone": "Trombon", "trumpet": "Trompet", "ukulele": "Ukulele", "violin": "Keman", "voice": "Vokal"};
 const MODEL_INFO = {
-  CNN: "Seçili model: <b>openMicCnn4cBest.pt</b> · Test Macro F1: <b>0.9133</b> · mAP: <b>0.9671</b> · AUC: <b>0.9489</b>",
-  LSTM: "Seçili model: <b>openMicLstm4cBest.pt</b> · Test Macro F1: <b>0.8772</b> · mAP: <b>0.9278</b> · AUC: <b>0.9004</b>",
-  RNN: "Seçili model: <b>openMicRnn4cBest.pt</b> · Test Macro F1: <b>0.8706</b> · mAP: <b>0.9306</b> · AUC: <b>0.8987</b>",
-  VGGish: "Seçili model: <b>vggishFourSources.npz</b> · Doğrulama Macro F1: <b>0.9284</b> · Önceden eğitilmiş AudioSet referansı"
+  current: {
+    CNN: "Güncel 4 Sınıf: <b>openMicCnn4cBest.pt</b> · Test F1: <b>0.9133</b> · mAP: <b>0.9671</b>",
+    LSTM: "Güncel 4 Sınıf: <b>openMicLstm4cBest.pt</b> · Test F1: <b>0.8772</b> · mAP: <b>0.9278</b>",
+    RNN: "Güncel 4 Sınıf: <b>openMicRnn4cBest.pt</b> · Test F1: <b>0.8706</b> · mAP: <b>0.9306</b>",
+    VGGish: "Referans: <b>vggishFourSources.npz</b> · Doğrulama F1: <b>0.9284</b>"
+  },
+  old: {
+    CNN: "Eski 1. Nesil (20 Sınıf): <b>old/openMicCnnFull01Best.pt</b> · 20c Test F1: <b>0.7060</b>",
+    LSTM: "Eski 1. Nesil (20 Sınıf): <b>old/openMicLstmFull03Best.pt</b> · 20c Test F1: <b>0.6796</b>",
+    RNN: "Eski 1. Nesil (20 Sınıf): <b>old/openMicRnnFull01Best.pt</b> · 20c Test F1: <b>0.6735</b>"
+  },
+  try: {
+    CNN: "Yeni Mimari 20 Sınıf: <b>try/openMicCnn20cMaskedBest.pt</b> · 4c F1: <b>0.9141</b> · 20c F1: <b>0.7437</b>",
+    LSTM: "Yeni Mimari 20 Sınıf: <b>try/openMicLstm20cMaskedBest.pt</b> · 4c F1: <b>0.8610</b> · 20c F1: <b>0.6905</b>",
+    RNN: "Yeni Mimari 20 Sınıf: <b>try/openMicRnn20cMaskedBest.pt</b> · 4c F1: <b>0.8521</b> · 20c F1: <b>0.6835</b>"
+  }
 };
 
 let allClips = [...PRESET_CLIPS];
 let activeClipIndex = 0;
 let activeModel = "CNN";
-let serverOnline = false;
+let activeEdition = "current";
+let rangeStart = 0;
+let rangeEnd = 10;
+let isFullRange = true;
+let stopAtTime = null;
 
 const tabsEl = document.getElementById("clipTabs");
 const playerEl = document.getElementById("audioPlayer");
@@ -550,8 +769,12 @@ const barsEl = document.getElementById("barsContainer");
 const compareEl = document.getElementById("compareBody");
 const compareHeaderEl = document.getElementById("compareHeader");
 const vggBtnEl = document.getElementById("vggBtn");
-const timelineBoxEl = document.getElementById("timelineBox");
+const editionSelectEl = document.getElementById("editionSelect");
 const timelineContentEl = document.getElementById("timelineContent");
+const otherGridEl = document.getElementById("otherGrid");
+const rangeStartEl = document.getElementById("rangeStart");
+const rangeEndEl = document.getElementById("rangeEnd");
+const rangeScopeTextEl = document.getElementById("rangeScopeText");
 
 function formatDuration(sec) {
   const m = Math.floor(sec / 60);
@@ -563,14 +786,39 @@ async function checkServer() {
   try {
     const res = await fetch("http://127.0.0.1:8000/api/health");
     if (res.ok) {
-      serverOnline = true;
       const badge = document.getElementById("serverBadge");
       badge.classList.add("online");
       document.getElementById("serverText").textContent = "Canlı Tahmin Sunucusu Aktif";
     }
-  } catch (e) {
-    serverOnline = false;
+  } catch (e) {}
+}
+
+function getEditionData(clip, edition) {
+  if (edition === "old" && clip.oldPredictions && Object.keys(clip.oldPredictions).length) {
+    return { predictions: clip.oldPredictions, timelines: clip.oldTimelines };
   }
+  if (edition === "try" && clip.tryPredictions && Object.keys(clip.tryPredictions).length) {
+    return { predictions: clip.tryPredictions, timelines: clip.tryTimelines };
+  }
+  return { predictions: clip.predictions, timelines: clip.timelines };
+}
+
+function computeRangePrediction(clip, edition, arch, cls) {
+  const ed = getEditionData(clip, edition);
+  const basePred = ed.predictions[arch]?.[cls];
+  if (!basePred) return null;
+  if (isFullRange || !ed.timelines || !ed.timelines[arch]) return basePred;
+  const overlapping = ed.timelines[arch].filter(w => w.end > rangeStart && w.start < rangeEnd);
+  if (!overlapping.length) return basePred;
+  const scores = overlapping.map(w => w.scores[cls]).sort((a, b) => a - b);
+  const rank = (scores.length - 1) * 0.75;
+  const lo = Math.floor(rank), hi = Math.ceil(rank);
+  const q75 = scores[lo] + (rank - lo) * (scores[hi] - scores[lo]);
+  return {
+    percent: Math.round(q75 * 10) / 10,
+    threshold: basePred.threshold,
+    present: q75 >= basePred.threshold
+  };
 }
 
 function renderTabs() {
@@ -585,7 +833,8 @@ function renderTabs() {
 
 function renderStage(reloadAudio = false) {
   const clip = allClips[activeClipIndex];
-  const hasVgg = Boolean(clip.predictions.VGGish);
+  const dur = clip.durationSeconds || 10;
+  const hasVgg = Boolean(clip.predictions.VGGish) && activeEdition === "current" && isFullRange;
   vggBtnEl.style.display = hasVgg ? "inline-block" : "none";
   if (!hasVgg && activeModel === "VGGish") {
     activeModel = "CNN";
@@ -595,14 +844,14 @@ function renderStage(reloadAudio = false) {
   const titleText = clip.isUploaded
     ? clip.file
     : `${clip.artist} — ${clip.title} (${clip.file})`;
-  const durText = formatDuration(clip.durationSeconds || 10);
+  const durText = formatDuration(dur);
   const subText = clip.isUploaded
-    ? `${durText} · Analiz tamamlandı (${clip.windowsAnalyzed} kesit incelendi)`
+    ? `${durText} · Analiz tamamlandı (${clip.windowsAnalyzed} pencere)`
     : `${durText} · Analiz tamamlandı · ${clip.subtitle}`;
 
   document.getElementById("songTitle").textContent = titleText;
   document.getElementById("songSub").textContent = subText;
-  document.getElementById("modelSummary").innerHTML = MODEL_INFO[activeModel];
+  document.getElementById("modelSummary").innerHTML = (MODEL_INFO[activeEdition] && MODEL_INFO[activeEdition][activeModel]) || MODEL_INFO.current.CNN;
 
   if (reloadAudio) {
     if (clip.blobUrl) {
@@ -614,11 +863,22 @@ function renderStage(reloadAudio = false) {
     }
   }
 
-  waveEl.innerHTML = clip.bars.map(h => `<div class="wave-bar" style="height:${Math.round(h * 100)}%"></div>`).join("");
+  waveEl.innerHTML = clip.bars.map((h, idx) => {
+    const barSec = (idx / clip.bars.length) * dur;
+    const inRange = isFullRange || (barSec >= rangeStart && barSec <= rangeEnd);
+    return `<div class="wave-bar ${inRange ? 'in-range' : ''}" style="height:${Math.round(h * 100)}%"></div>`;
+  }).join("");
 
-  const modelPreds = clip.predictions[activeModel];
+  const edTimelines = getEditionData(clip, activeEdition).timelines?.[activeModel] || [];
+  const winCount = isFullRange
+    ? (clip.windowsAnalyzed || 1)
+    : edTimelines.filter(w => w.end > rangeStart && w.start < rangeEnd).length;
+  rangeScopeTextEl.textContent = isFullRange
+    ? `Kaydın tamamı (00:00 – ${durText}) · ${clip.windowsAnalyzed || 1} pencere · 75. yüzdelik`
+    : `Seçili aralık (${formatDuration(rangeStart)} – ${formatDuration(rangeEnd)}) · ${winCount} pencere · 75. yüzdelik`;
+
   barsEl.innerHTML = ORDER.map(cls => {
-    const p = modelPreds[cls];
+    const p = computeRangePrediction(clip, activeEdition, activeModel, cls);
     const clsState = p.present ? "present" : "absent";
     const icon = p.present ? "✓" : "−";
     const truthCell = clip.truth
@@ -637,50 +897,125 @@ function renderStage(reloadAudio = false) {
     `;
   }).join("");
 
-  const modelCols = hasVgg ? ["CNN", "LSTM", "RNN", "VGGish"] : ["CNN", "LSTM", "RNN"];
+  // Full Comparison Table (Current 4c vs Old 20c vs Try 20c)
+  const hasOld = Boolean(clip.oldPredictions && clip.oldPredictions.CNN);
+  const hasTry = Boolean(clip.tryPredictions && clip.tryPredictions.CNN);
   compareHeaderEl.innerHTML = `
     <th>Kaynak</th>
-    ${clip.truth ? '<th>Gerçek Etiket</th>' : ''}
-    <th>2D CNN</th>
-    <th>BiLSTM</th>
-    <th>BiRNN</th>
-    ${hasVgg ? '<th>VGGish</th>' : ''}
+    ${clip.truth ? '<th>Gerçek</th>' : ''}
+    <th>CNN (Güncel 4c)</th>
+    ${hasOld ? '<th>CNN (Eski 20c)</th>' : ''}
+    ${hasTry ? '<th>CNN (Yeni 20c)</th>' : ''}
+    <th>LSTM (Güncel 4c)</th>
+    ${hasOld ? '<th>LSTM (Eski 20c)</th>' : ''}
+    <th>RNN (Güncel 4c)</th>
+    ${hasOld ? '<th>RNN (Eski 20c)</th>' : ''}
   `;
+
   compareEl.innerHTML = ORDER.map(cls => {
     const truthTd = clip.truth
       ? `<td><span class="truth-badge truth-${clip.truth[cls]}">${clip.truth[cls]}</span></td>`
       : "";
-    const cells = modelCols.map(m => {
-      const p = clip.predictions[m][cls];
+    const cols = [
+      ["current", "CNN"],
+      ...(hasOld ? [["old", "CNN"]] : []),
+      ...(hasTry ? [["try", "CNN"]] : []),
+      ["current", "LSTM"],
+      ...(hasOld ? [["old", "LSTM"]] : []),
+      ["current", "RNN"],
+      ...(hasOld ? [["old", "RNN"]] : []),
+    ];
+    const cells = cols.map(([ed, m]) => {
+      const p = computeRangePrediction(clip, ed, m, cls);
+      if (!p) return "<td>—</td>";
       const color = p.present ? "#3dd68c" : "#8b949e";
-      return `<td style="color:${color}; font-weight:${m === activeModel ? '700' : '400'}">%${p.percent.toFixed(1)} (${p.present ? 'Var' : 'Yok'})</td>`;
+      const isSelected = ed === activeEdition && m === activeModel;
+      return `<td style="color:${color}; font-weight:${isSelected ? '700' : '400'}">%${p.percent.toFixed(1)} (${p.present ? 'Var' : 'Yok'})</td>`;
     }).join("");
     return `<tr><td>${LABELS[cls]}</td>${truthTd}${cells}</tr>`;
   }).join("");
 
-  if (clip.timelines && clip.timelines[activeModel] && clip.timelines[activeModel].length > 1) {
-    timelineBoxEl.style.display = "block";
-    document.getElementById("timelineModelName").textContent = activeModel;
-    const rows = clip.timelines[activeModel].map(w => {
+  // Timeline Drawer
+  const timelineArch = activeModel === "VGGish" ? "CNN" : activeModel;
+  const activeTimelines = getEditionData(clip, activeEdition).timelines?.[timelineArch] || [];
+  if (activeTimelines.length) {
+    timelineContentEl.innerHTML = activeTimelines.map(w => {
+      const inSel = !isFullRange && w.end > rangeStart && w.start < rangeEnd;
       const badges = ORDER.map(cls => {
         const val = w.scores[cls];
-        const th = clip.predictions[activeModel][cls].threshold;
+        const th = getEditionData(clip, activeEdition).predictions[timelineArch][cls].threshold;
         const hi = val >= th;
-        return `<span style="display:inline-block;margin-left:0.5rem;color:${hi ? '#3dd68c' : '#8b949e'}">${LABELS[cls]}: <b>%${Math.round(val)}</b></span>`;
+        return `<span style="display:inline-block;margin-left:0.65rem;color:${hi ? '#3dd68c' : '#8b949e'}">${LABELS[cls]}: <b>%${Math.round(val)}</b></span>`;
       }).join("");
-      return `<div style="padding:0.35rem 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.82rem;display:flex;justify-content:space-between;flex-wrap:wrap">
-        <span style="color:var(--muted)">${formatDuration(w.start)} – ${formatDuration(w.end)}</span>
+      return `<div class="win-row ${inSel ? 'active' : ''}" onclick="setAndPlayRange(${w.start}, ${w.end})">
+        <span><b>▶ ${formatDuration(w.start)} – ${formatDuration(w.end)}</b></span>
         <div>${badges}</div>
       </div>`;
     }).join("");
-    timelineContentEl.innerHTML = rows;
   } else {
-    timelineBoxEl.style.display = "none";
+    timelineContentEl.innerHTML = `<p style="font-size:0.82rem;color:var(--muted)">Tek pencerelik (10 sn) kayıt.</p>`;
   }
+
+  // Other 16 instruments grid (from try/ or old/ depending on selection)
+  const edFor20 = activeEdition === "old" ? "old" : "try";
+  const archFor20 = activeModel === "VGGish" ? "CNN" : activeModel;
+  otherGridEl.innerHTML = OTHER_CLASSES.map(cls => {
+    const pTry = computeRangePrediction(clip, "try", archFor20, cls);
+    const pOld = computeRangePrediction(clip, "old", archFor20, cls);
+    const pActive = edFor20 === "old" ? pOld : pTry;
+    if (!pActive) return "";
+    const oldTag = pOld ? `<small style="color:var(--muted);display:block;font-size:0.71rem">Eski: %${Math.round(pOld.percent)} (${pOld.present ? 'Var' : 'Yok'})</small>` : "";
+    return `<div class="other-chip ${pActive.present ? 'pos' : ''}">
+      <div>
+        <b>${LABELS[cls] || cls}</b>
+        ${oldTag}
+      </div>
+      <div style="text-align:right">
+        <span style="color:${pActive.present ? '#3dd68c' : '#8b949e'};font-weight:700">%${Math.round(pActive.percent)}</span>
+        <small style="display:block;font-size:0.7rem;color:var(--muted)">Yeni 20c: ${pActive.present ? 'Var' : 'Yok'}</small>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function setAndPlayRange(start, end, play = true) {
+  const clip = allClips[activeClipIndex];
+  const dur = clip.durationSeconds || 10;
+  rangeStart = Math.max(0, Math.min(start, dur - 0.5));
+  rangeEnd = Math.max(rangeStart + 0.5, Math.min(end, dur));
+  isFullRange = (rangeStart === 0 && Math.abs(rangeEnd - dur) < 0.2);
+  rangeStartEl.value = rangeStart;
+  rangeEndEl.value = rangeEnd;
+  renderStage(false);
+  if (play) {
+    playerEl.currentTime = rangeStart;
+    stopAtTime = isFullRange ? null : rangeEnd;
+    playerEl.play().catch(() => { stopAtTime = null; });
+  }
+}
+
+function resetFullRange() {
+  const clip = allClips[activeClipIndex];
+  const dur = clip.durationSeconds || 10;
+  rangeStart = 0;
+  rangeEnd = dur;
+  isFullRange = true;
+  stopAtTime = null;
+  rangeStartEl.value = 0;
+  rangeEndEl.value = dur;
+  renderStage(false);
 }
 
 function selectClip(index) {
   activeClipIndex = index;
+  const clip = allClips[activeClipIndex];
+  const dur = clip.durationSeconds || 10;
+  rangeStart = 0;
+  rangeEnd = dur;
+  isFullRange = true;
+  stopAtTime = null;
+  rangeStartEl.value = 0;
+  rangeEndEl.value = dur;
   renderTabs();
   renderStage(true);
 }
@@ -690,7 +1025,7 @@ async function handleFileUpload(file) {
   const titleEl = document.getElementById("uploadTitle");
   const subEl = document.getElementById("uploadSub");
   titleEl.textContent = `Analiz ediliyor: ${file.name}...`;
-  subEl.textContent = "Log-Mel spektrogramı çıkarılıyor ve CNN, LSTM, RNN modelleri çalıştırılıyor...";
+  subEl.textContent = "Log-Mel spektrogramı çıkarılıyor; Güncel (4c), Eski (20c) ve Yeni (20c) modeller çalıştırılıyor...";
   try {
     const endpoint = location.protocol.startsWith("http")
       ? "/api/predict"
@@ -721,15 +1056,17 @@ async function handleFileUpload(file) {
       bars: data.bars,
       predictions: data.predictions,
       timelines: data.timelines,
+      oldPredictions: data.oldPredictions,
+      oldTimelines: data.oldTimelines,
+      tryPredictions: data.tryPredictions,
+      tryTimelines: data.tryTimelines,
       blobUrl: blobUrl,
       truth: null
     };
     allClips.unshift(newClip);
-    activeClipIndex = 0;
-    renderTabs();
-    renderStage(true);
+    selectClip(0);
     titleEl.textContent = `Analiz tamamlandı: ${file.name}`;
-    subEl.textContent = `${formatDuration(data.durationSeconds)} uzunluğundaki kayıt ${data.windowsAnalyzed} pencere ile analiz edildi. Yeni dosya yüklemek için tıkla.`;
+    subEl.textContent = `${formatDuration(data.durationSeconds)} uzunluğundaki kayıt ${data.windowsAnalyzed} pencere ile analiz edildi.`;
   } catch (err) {
     titleEl.textContent = "Tahmin sunucusuna bağlanılamadı!";
     subEl.textContent = "Dosya yükleme için terminalde 'python src/serveApp.py' komutunun açık olduğundan emin ol. (" + err.message + ")";
@@ -761,23 +1098,61 @@ document.querySelectorAll(".model-btn").forEach(btn => {
   });
 });
 
-waveEl.addEventListener("click", e => {
-  if (!playerEl.duration) return;
+editionSelectEl.addEventListener("change", () => {
+  activeEdition = editionSelectEl.value;
+  renderStage(false);
+});
+
+document.getElementById("applyRangeBtn").addEventListener("click", () => {
+  const s = parseFloat(rangeStartEl.value) || 0;
+  const e = parseFloat(rangeEndEl.value) || 10;
+  if (e > s) setAndPlayRange(s, e, true);
+});
+
+document.getElementById("resetRangeBtn").addEventListener("click", resetFullRange);
+
+// Drag or click on waveform to select time range
+let dragStartSec = null;
+waveEl.addEventListener("pointerdown", e => {
+  const clip = allClips[activeClipIndex];
+  const dur = clip.durationSeconds || 10;
   const rect = waveEl.getBoundingClientRect();
   const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-  playerEl.currentTime = ratio * playerEl.duration;
+  dragStartSec = Math.round(ratio * dur * 2) / 2;
+  waveEl.setPointerCapture(e.pointerId);
+});
+
+waveEl.addEventListener("pointerup", e => {
+  if (dragStartSec === null) return;
+  const clip = allClips[activeClipIndex];
+  const dur = clip.durationSeconds || 10;
+  const rect = waveEl.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const dragEndSec = Math.round(ratio * dur * 2) / 2;
+  const s = Math.min(dragStartSec, dragEndSec);
+  const end = Math.max(dragStartSec, dragEndSec);
+  dragStartSec = null;
+  if (end - s >= 1.5) {
+    setAndPlayRange(s, end, true);
+  } else {
+    playerEl.currentTime = ratio * dur;
+  }
 });
 
 playerEl.addEventListener("timeupdate", () => {
-  const ratio = playerEl.duration ? playerEl.currentTime / playerEl.duration : 0;
+  if (stopAtTime !== null && playerEl.currentTime >= stopAtTime) {
+    playerEl.pause();
+    stopAtTime = null;
+  }
+  const dur = playerEl.duration || (allClips[activeClipIndex].durationSeconds || 10);
+  const ratio = dur ? playerEl.currentTime / dur : 0;
   const bars = waveEl.querySelectorAll(".wave-bar");
   const activeCount = Math.floor(ratio * bars.length);
   bars.forEach((b, idx) => b.classList.toggle("played", idx <= activeCount && ratio > 0));
 });
 
 checkServer();
-renderTabs();
-renderStage(true);
+selectClip(0);
 </script>
 </body>
 </html>
