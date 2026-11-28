@@ -1,5 +1,6 @@
 """Zero-dependency HTTP server for the HTML instrument recognition app (web/index.html)."""
 import argparse
+from datetime import datetime
 import json
 import mimetypes
 import traceback
@@ -12,6 +13,26 @@ from predictAudio import analyze_audio, get_models
 from trainLstm import DATA, ROOT
 
 WEB_DIR = ROOT / "web"
+HISTORY_PATH = ROOT / "docs/uploadHistory.json"
+
+
+def append_upload_history(result):
+    entries = []
+    if HISTORY_PATH.is_file():
+        try:
+            entries = json.loads(HISTORY_PATH.read_text(encoding="utf8"))
+        except Exception:
+            entries = []
+    entry = dict(
+        timestamp=datetime.now().isoformat(timespec="seconds"),
+        file=result["file"],
+        durationSeconds=result["durationSeconds"],
+        windowsAnalyzed=result["windowsAnalyzed"],
+        predictions=result["predictions"],
+        timelines=result["timelines"],
+    )
+    entries.append(entry)
+    HISTORY_PATH.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
 
 
 class AppHandler(BaseHTTPRequestHandler):
@@ -85,6 +106,12 @@ class AppHandler(BaseHTTPRequestHandler):
             raw_name = self.headers.get("X-File-Name", "uploaded_audio.mp3")
             filename = unquote(raw_name)
             result = analyze_audio(raw_bytes, filename=filename)
+            append_upload_history(result)
+            print(
+                f"[PREDICT] {filename} ({result['durationSeconds']}s, {result['windowsAnalyzed']} kesit) -> "
+                f"CNN: { {k: v['percent'] for k, v in result['predictions']['CNN'].items()} }",
+                flush=True,
+            )
             self._send_json(200, result)
         except Exception as err:
             traceback.print_exc()
