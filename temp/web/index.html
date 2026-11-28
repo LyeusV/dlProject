@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Enstrüman tespiti · Model karşılaştırması</title>
+  <link rel="stylesheet" href="/comparison.css">
+  <script src="/comparison.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Model karşılaştırması</h1>
+    <p>Aynı müzik kesitini 20 sınıflı eski modeller ve 4 sınıflı güncel modellerle dinleyin.</p>
+  </header>
+  <section class="upload" id="dropZone" aria-label="Ses kaydı seçimi">
+    <div>
+      <h2 id="fileLabel">Ses kaydı</h2>
+      <p>MP3, WAV, OGG veya FLAC dosyanızı buraya bırakın. En fazla 100 MiB.</p>
+    </div>
+    <div class="actions">
+      <input id="file" type="file" accept="audio/*,.mp3,.wav,.ogg,.flac">
+      <button type="button" id="choose">Dosya seç</button>
+      <button type="button" id="sample" class="secondary">Doğrulama örneğini dinle</button>
+    </div>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <audio id="player" controls hidden></audio>
+  <section id="results" hidden>
+    <div class="controls">
+      <label>Mimari<select id="architecture"><option>CNN</option><option>LSTM</option><option>RNN</option></select></label>
+      <label>Gösterilen bölüm<select id="window"></select></label>
+      <label id="thresholdControl">Karar eşiği<select id="threshold"><option value="model">Modelin kayıtlı eşiği</option><option value="half">Ortak eşik (%50)</option></select></label>
+    </div>
+    <h2>Ortak dört hedef</h2>
+    <p id="summary"></p>
+    <table>
+      <thead><tr><th scope="col">Kaynak</th><th scope="col">Eski · 20 sınıf</th><th scope="col">Güncel · 4 sınıf</th></tr></thead>
+      <tbody id="shared"></tbody>
+    </table>
+    <details id="remaining"><summary>Eski modelin diğer 16 sınıfı</summary>
+      <table><thead><tr><th scope="col">Kaynak</th><th scope="col">Eski model</th></tr></thead><tbody id="other"></tbody></table>
+    </details>
+  </section>
+</main>
+</body>
+</html>
