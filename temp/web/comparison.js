@@ -14,6 +14,36 @@ const pct = value => "%" + format.format(value);
 const architectures = ["CNN", "LSTM", "RNN"];
 const editions = {historical:"Eski", current:"Güncel"};
 let analysis, audioUrl, busy = false, stopAt = null;
+let selection, indices = [];
+function setSelection(start, end, option, play = false) {
+  const full = option === "-1" || (option === "custom" && start === 0 && end === analysis.durationSeconds);
+  selection = {start, end, full};
+  indices = analysis.timelines.CNN.flatMap((w,i) =>
+    (full || (option === "custom" ? w.end > start && w.start < end : String(i) === option)) ? [i] : []);
+  el("start").value = start;
+  el("end").value = end;
+  el("end").setCustomValidity("");
+  el("window").value = full ? "-1" : option;
+  const player = el("player");
+  player.pause();
+  stopAt = null;
+  player.currentTime = start;
+  if (play) playSelection();
+  render();
+}
+function playSelection() {
+  const player = el("player");
+  player.currentTime = selection.start;
+  stopAt = selection.full ? null : selection.end;
+  player.play().catch(() => { stopAt = null; });
+}
+function rangeScore(arch, edition, key) {
+  const scores = indices.map(i => analysis.timelines[arch][i][edition][key]).sort((a,b) => a-b);
+  if (!scores.length) return null;
+  const rank = (scores.length - 1) * .75;
+  const lower = Math.floor(rank);
+  return scores[lower] + (rank-lower) * (scores[Math.ceil(rank)]-scores[lower]);
+}
 const time = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
 const interval = w => time(w.start) + " – " + time(w.end);
 function cell(row, tag, value) {
@@ -22,32 +52,23 @@ function cell(row, tag, value) {
   row.append(node);
   return node;
 }
-function resultCell(row, arch, edition, key, index) {
+function resultCell(row, arch, edition, key) {
   const prediction = analysis.predictions[arch][edition][key];
   const half = el("threshold").value === "half";
   const threshold = half ? 50 : prediction.threshold;
-  const score = index < 0 ? prediction.percent : analysis.timelines[arch][index][edition][key];
-  const present = index < 0 ? (half ? prediction.presentAtHalf : prediction.present) : score >= threshold;
+  const score = selection.full ? prediction.percent : rangeScore(arch, edition, key);
+  if (score === null) { cell(row,"td","—"); return; }
+  const present = selection.full ? (half ? prediction.presentAtHalf : prediction.present) : score >= threshold;
   const td = cell(row, "td", pct(score));
   td.title = "Karar eşiği " + pct(threshold);
   if (present) td.className = "positive";
   cell(td, "small", present ? "Var" : "Yok");
 }
 function selectWindow(index, play) {
-  const player = el("player");
   const w = analysis.timelines.CNN[index];
-  el("window").value = String(index);
-  stopAt = null;
-  if (w) {
-    player.currentTime = w.start;
-    if (play) {
-      stopAt = w.end;
-      player.play().catch(() => { stopAt = null; });
-    }
-  }
-  render();
+  setSelection(w?.start ?? 0, w?.end ?? analysis.durationSeconds, String(index), play);
 }
-function paintChart(index) {
+function paintChart() {
   const chart = el("chart");
   chart.replaceChildren();
   const source = el("source").value;
@@ -68,8 +89,12 @@ function paintChart(index) {
         const x = w.start * scale, width = Math.max(1,(end-w.start)*scale);
         ctx.fillStyle = "hsl(" + (edition === "current" ? 162 : 38) + " 55% " + (13 + .62*score) + "%)";
         ctx.fillRect(x,0,width,30);
-        if (i === index) { ctx.strokeStyle = "white"; ctx.lineWidth = 2; ctx.strokeRect(x+1,1,Math.max(1,width-2),28); }
       });
+      if (!selection.full) {
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(selection.start*scale+1,1,Math.max(1,(selection.end-selection.start)*scale-2),28);
+      }
       function hit(event) {
         const seconds = event.offsetX / canvas.clientWidth * analysis.durationSeconds;
         return segments.findLastIndex(w => seconds >= w.start && seconds < w.end);
@@ -78,11 +103,28 @@ function paintChart(index) {
         const w = segments[hit(event)];
         canvas.title = w ? interval(w) + " · " + labels[source] + " " + pct(w[edition][source]) : "Analiz penceresi yok";
       };
-      canvas.onclick = event => { const i = hit(event); if (i >= 0) selectWindow(i, true); };
+      let anchor;
+      canvas.onpointerdown = event => {
+        if (event.button !== 0) return;
+        anchor = event.offsetX;
+        canvas.setPointerCapture(event.pointerId);
+      };
+      canvas.onpointercancel = () => { anchor = undefined; };
+      canvas.onpointerup = event => {
+        if (anchor === undefined) return;
+        const first = anchor, last = event.offsetX;
+        anchor = undefined;
+        if (Math.abs(last-first) < 4) {
+          const i = hit(event);
+          if (i >= 0) selectWindow(i,true);
+          return;
+        }
+        const seconds = x => Math.max(0,Math.min(analysis.durationSeconds,x / canvas.clientWidth * analysis.durationSeconds));
+        setSelection(seconds(Math.min(first,last)), seconds(Math.max(first,last)), "custom");
+      };
       const threshold = el("threshold").value === "half" ? 50 : analysis.predictions[arch][edition][source].threshold;
-      const count = segments.filter(w => w[edition][source] >= threshold).length;
-      const metric = index < 0 ? count + "/" + segments.length : pct(segments[index][edition][source]);
-      cell(row, "span", metric).title = index < 0 ? "Eşiği geçen pencere sayısı / tüm pencereler" : "Seçilen penceredeki skor";
+      const count = indices.filter(i => segments[i][edition][source] >= threshold).length;
+      cell(row, "span", count + "/" + indices.length).title = "Seçimde eşiği geçen / değerlendirilen pencere sayısı";
     }
   }
   const axis = cell(chart, "div", "");
@@ -94,9 +136,7 @@ function paintChart(index) {
 }
 function render() {
   if (!analysis) return;
-  const index = Number(el("window").value);
-  el("listen").disabled = index < 0;
-  el("scope").textContent = index < 0 ? "Kayıt geneli · pencere skorlarının 75. yüzdeliği" : "Seçilen pencere · " + interval(analysis.timelines.CNN[index]);
+  el("scope").textContent = (selection.full ? "Kaydın tamamı" : interval(selection)) + " · " + indices.length + " pencere · pencere skorlarının 75. yüzdeliği";
   el("shared").replaceChildren();
   el("other").replaceChildren();
   for (const key of [...shared, ...Object.keys(analysis.predictions.CNN.historical).filter(k => !shared.includes(k))]) {
@@ -104,12 +144,13 @@ function render() {
     const row = cell(el(common ? "shared" : "other"), "tr", "");
     cell(row,"th", labels[key] || key).scope = "row";
     for (const arch of architectures) {
-      resultCell(row,arch,"historical",key,index);
-      if (common) resultCell(row,arch,"current",key,index);
+      resultCell(row,arch,"historical",key);
+      if (common) resultCell(row,arch,"current",key);
     }
   }
-  paintChart(index);
-  const key = el("source").value, windows = analysis.timelines.CNN;
+  paintChart();
+  const key = el("source").value, windows = indices.map(i => analysis.timelines.CNN[i]);
+  if (!windows.length) { el("peak").textContent = "Bu aralıkta analiz penceresi yok."; return; }
   const peak = windows.reduce((best,w) => w.current[key] > best.current[key] ? w : best);
   el("peak").textContent = "Güncel CNN · en yüksek " + labels[key].toLocaleLowerCase("tr") + " skoru " + pct(peak.current[key]) + " (" + interval(peak) + ")";
 }
@@ -143,13 +184,17 @@ async function analyze(loadFile, sample = null) {
     analysis = result;
     const windows = el("window");
     windows.replaceChildren(new Option("Kaydın tamamı", "-1"));
+    const custom = new Option("Özel aralık","custom");
+    custom.disabled = true;
+    windows.add(custom);
+    el("start").max = el("end").max = result.durationSeconds;
     result.timelines.CNN.forEach((w, index) => {
       windows.add(new Option(time(w.start) + " – " + time(w.end), String(index)));
     });
     el("status").textContent = time(result.durationSeconds) + " · " + result.windowsAnalyzed + " pencere";
     el("results").hidden = false;
     if (sample) el("truth").textContent = "OpenMIC etiketleri · " + shared.map(k => labels[k] + " " + (k in sample.known ? (sample.known[k] ? "var" : "yok") : "bilinmiyor")).join(" / ");
-    render();
+    selectWindow(-1,false);
   } catch (err) {
     el("status").textContent = err.message;
   } finally {
@@ -167,11 +212,23 @@ for (const arch of architectures) for (const label of Object.values(editions)) c
 for (const key of shared) el("source").add(new Option(labels[key],key));
 el("threshold").onchange = el("source").onchange = render;
 el("window").onchange = () => selectWindow(Number(el("window").value), false);
-el("listen").onclick = () => selectWindow(Number(el("window").value), true);
+el("listen").onclick = playSelection;
+el("whole").onclick = () => selectWindow(-1,false);
+el("rangeForm").oninput = () => el("end").setCustomValidity("");
+el("rangeForm").onsubmit = event => {
+  event.preventDefault();
+  const start = el("start").valueAsNumber, end = el("end").valueAsNumber;
+  if (!(end > start)) {
+    el("end").setCustomValidity("Bitiş, başlangıçtan sonra olmalı.");
+    el("end").reportValidity();
+    return;
+  }
+  setSelection(start,end,"custom");
+};
 el("player").ontimeupdate = () => {
   if (stopAt !== null && el("player").currentTime >= stopAt) { el("player").pause(); stopAt = null; }
 };
-window.addEventListener("resize", () => { if (analysis) paintChart(Number(el("window").value)); });
+window.addEventListener("resize", () => { if (analysis && selection) paintChart(); });
 el("choose").onclick = () => el("file").click();
 el("file").onchange = event => {
   const file = event.target.files[0];

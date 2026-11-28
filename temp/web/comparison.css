@@ -182,3 +182,6 @@ select{
   justify-content:space-between;
   font-variant-numeric:tabular-nums
 }
+#rangeForm { margin-bottom: 12px; }
+#rangeForm input { width: 8em; font: inherit; padding: 8px; }
+.track canvas { touch-action: pan-y; }

@@ -4,5 +4,13 @@
 <section class="upload" id="dropZone"><div><h2 id="fileLabel">Bir ses kaydı seç</h2><p>Dosyanı sürükle veya resmî test arşivinden bir kesit dinle.</p></div><div class="actions"><input hidden type="file" id="file" accept="audio/*,.flac,.ogg,.mp3,.wav"><button id="choose">Dosya yükle</button><label>OpenMIC test kesiti<select id="sample"><option value="">Örnek seç…</option></select></label></div></section>
 <p id="status" role="status"></p><p id="truth"></p><audio id="player" controls hidden></audio>
 <section hidden id="results"><section class="panel"><div class="head"><h2>Model karşılaştırması</h2><label>Karar eşiği<select id="threshold"><option value="model">Modelin kayıtlı eşiği</option><option value="half">Ortak eşik · %50</option></select></label></div><p id="scope"></p><div class="scroll"><table><thead id="heading"></thead><tbody id="shared"></tbody></table></div></section>
-<section class="panel"><div class="head"><h2>Zaman çizelgesi</h2><label>Kaynak<select id="source"></select></label></div><p>Her satır bir model sürümü. Renk koyudan açığa geçtikçe skor yükselir. Bir pencere seçerek o anı dinle.</p><div id="chart"></div><div class="actions"><label>Zaman aralığı<select id="window"></select></label><button id="listen" class="secondary">Seçili aralığı dinle</button></div><p id="peak"></p></section>
+<section class="panel"><div class="head"><h2>Zaman çizelgesi</h2><label>Kaynak<select id="source"></select></label></div>
+<p>Bir pencereyi dinlemek için tıkla. Daha uzun bir bölüm için çizelgede sürükle veya başlangıç ve bitiş saniyelerini gir.</p>
+<div id="chart"></div>
+<form id="rangeForm" class="actions">
+  <label>Başlangıç (sn)<input id="start" type="number" min="0" step="any" required></label>
+  <label>Bitiş (sn)<input id="end" type="number" min="0" step="any" required></label>
+  <button>Aralığı seç</button><button type="button" id="whole" class="secondary">Kaydın tamamı</button>
+</form>
+<div class="actions"><label>Zaman aralığı<select id="window"></select></label><button id="listen" class="secondary">Seçimi dinle</button></div><p id="peak"></p></section>
 <details class="panel"><summary>Eski modellerin diğer 16 kaynağı</summary><div class="scroll"><table><thead><tr><th>Kaynak</th><th>CNN</th><th>LSTM</th><th>RNN</th></tr></thead><tbody id="other"></tbody></table></div></details></section></main></body></html>
