@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OpenMIC · 20 enstrüman</title>
+  <title>OpenMIC · Enstrüman analizi</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/demo.css">
   <script src="/demo.js" defer></script>
@@ -12,12 +12,13 @@
   <main>
     <header>
       <h1>Enstrüman analizi</h1>
-      <p>Bir ses kaydında 20 enstrümanı üç modelle karşılaştır.</p>
+      <p>Bir ses kaydını CNN, LSTM ve RNN ile analiz et.</p>
     </header>
     <form id="upload">
       <label for="audioFile">Ses dosyası</label>
       <div class="controls">
         <input id="audioFile" type="file" accept=".mp3,.wav,.ogg,.flac,audio/*" required>
+        <label>Deney <select id="width"><option value="20">20 sınıf</option><option value="4">4 odak sınıf</option></select></label>
         <button>Analiz et</button>
       </div>
       <p id="status" role="status">MP3, WAV, OGG veya FLAC · En fazla 100 MB</p>
@@ -34,7 +35,7 @@
       <p id="playStatus" role="status"></p>
       <h2>Kayıt özeti</h2>
       <div class="table" id="focus"></div>
-      <details>
+      <details id="moreInstruments">
         <summary>Diğer 16 enstrüman</summary>
         <div class="table" id="other"></div>
       </details>
@@ -42,7 +43,7 @@
       <p>Bir aralığı seçerek dinleyebilirsin. Her satır bir analiz penceresidir.</p>
       <div class="controls">
         <label>Model <select id="model"><option>CNN</option><option>LSTM</option><option>RNN</option></select></label>
-        <label>Enstrüman grubu <select id="group"><option value="focus">Öncelikli dört enstrüman</option><option value="other">Diğer 16 enstrüman</option></select></label>
+        <label id="instrumentGroups">Enstrüman grubu <select id="group"><option value="focus">Öncelikli dört enstrüman</option><option value="other">Diğer 16 enstrüman</option></select></label>
       </div>
       <div class="table" id="timeline"></div>
     </section>

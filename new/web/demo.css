@@ -6,6 +6,7 @@
   color: #ecf1ed;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
 main { max-width: 1050px; margin: auto; padding: clamp(20px, 5vw, 60px); }
 header { border-bottom: 1px solid #394742; margin-bottom: 28px; }

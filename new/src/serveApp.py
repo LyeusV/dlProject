@@ -3,7 +3,7 @@ import argparse
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from predictAudio import analyze_audio, get_models
 from trainModels import EXPERIMENT
@@ -41,10 +41,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
-        if urlsplit(self.path).path != "/api/predict":
+        route = urlsplit(self.path)
+        if route.path != "/api/predict":
             self.send_error(404)
             return
         try:
+            width = int(parse_qs(route.query).get("width", ["20"])[0])
+            if width not in (4, 20):
+                raise ValueError("Select 4 or 20 output classes.")
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= MAX_UPLOAD:
                 raise ValueError("Choose an audio file up to 100 MB.")
@@ -53,8 +57,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("The audio upload ended early.")
             name = unquote(self.headers.get("X-File-Name", "audio"))
             with INFERENCE:
-                result = analyze_audio(content, name)
-        except (ValueError, RuntimeError) as error:
+                result = analyze_audio(content, name, width)
+        except (ValueError, RuntimeError, FileNotFoundError) as error:
             self.json_reply(400, {"error": str(error)})
             return
         self.json_reply(200, result)

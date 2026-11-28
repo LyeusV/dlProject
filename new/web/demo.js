@@ -113,10 +113,13 @@ el("upload").addEventListener("submit", async event => {
   const file = el("audioFile").files[0];
   if (!file) return;
   const button = event.currentTarget.querySelector("button");
+  const width = el("width");
+  const selectedWidth = width.value;
   button.disabled = true;
+  width.disabled = true;
   el("status").textContent = "Üç model kaydı analiz ediyor…";
   try {
-    const response = await fetch("/api/predict", {
+    const response = await fetch(`/api/predict?width=${selectedWidth}`, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(file.name) },
       body: file,
@@ -133,14 +136,18 @@ el("upload").addEventListener("submit", async event => {
     el("end").value = data.durationSeconds;
     player.onloadedmetadata = () => { el("end").value = player.duration; };
     el("recording").textContent = data.file;
-    el("status").textContent = `${data.windowsAnalyzed} pencere · ${format.format(data.durationSeconds)} saniye`;
+    el("status").textContent = `${data.classes.length} sınıf · ${data.windowsAnalyzed} pencere · ${format.format(data.durationSeconds)} saniye`;
     renderSummary("focus", focus);
-    renderSummary("other", data.classes.filter(name => !focus.includes(name)));
+    const other = data.classes.filter(name => !focus.includes(name));
+    el("moreInstruments").hidden = el("instrumentGroups").hidden = other.length === 0;
+    if (other.length) renderSummary("other", other);
+    else el("group").value = "focus";
     renderTimeline();
     el("results").hidden = false;
   } catch (error) {
     el("status").textContent = error.message;
   } finally {
     button.disabled = false;
+    width.disabled = false;
   }
 });

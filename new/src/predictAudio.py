@@ -2,6 +2,7 @@
 import argparse
 import io
 import json
+from functools import lru_cache
 from math import gcd
 from pathlib import Path
 
@@ -11,24 +12,15 @@ import torch
 from scipy.signal import resample_poly, windows
 
 from audioFeatures import FRAME, HOP, SAMPLE_RATE, mel_filters
-from evaluateModels import EXPERIMENT, LOCK, load_checkpoints
+from evaluateModels import load_locked
 
 
-_LOADED = None
-
-
-def get_models():
-    global _LOADED
-    if _LOADED is None:
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        locked = json.loads(LOCK.read_text(encoding="utf8"))
-        classes = locked["models"]["CNN"]["classes"]
-        networks, identities = load_checkpoints(EXPERIMENT, classes, 20, device)
-        if locked["models"] != identities:
-            raise ValueError("The checkpoint files differ from the validation lock")
-        _LOADED = ({arch: (model, classes) for arch, model in networks.items()},
-                   locked["thresholds"], device)
-    return _LOADED
+@lru_cache(maxsize=2)
+def get_models(width=20):
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    networks, identities, locked = load_locked(width, device)
+    return ({arch: (model, identities[arch]["classes"]) for arch, model in networks.items()},
+            locked["thresholds"], device)
 
 
 def decode_audio(source):
@@ -79,8 +71,8 @@ def extract_windows_from_mono(mono, window_sec=10.0, hop_sec=5.0):
     return np.stack(mel_windows), window_ranges, duration
 
 
-def analyze_audio(source, filename="audio.mp3"):
-    models, thresholds_map, device = get_models()
+def analyze_audio(source, filename="audio.mp3", width=20):
+    models, thresholds_map, device = get_models(width)
     mono = decode_audio(source)
     windows_mel, window_ranges, duration = extract_windows_from_mono(mono)
     batch = torch.from_numpy(windows_mel)
@@ -134,8 +126,9 @@ def analyze_audio(source, filename="audio.mp3"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("audio", type=Path)
+    parser.add_argument("--width", type=int, choices=(4, 20), default=20)
     args = parser.parse_args()
-    print(json.dumps(analyze_audio(args.audio, filename=args.audio.name), ensure_ascii=False))
+    print(json.dumps(analyze_audio(args.audio, filename=args.audio.name, width=args.width), ensure_ascii=False))
 
 
 if __name__ == "__main__":
