@@ -147,8 +147,12 @@ def infer(keys, models, device, phase):
 def write_report(phase, report):
     (DOCS / f"{phase}Metrics.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8")
-    lines = [f"# OpenMIC 20-class experiment · {phase}", "", f"Clips: {report['clips']}", "",
-             "| Model | Scoring | Classes | Macro F1 | Micro F1 | mAP |",
+    split_title = {"validation": "Doğrulama", "test": "Resmî test"}[phase]
+    policy_titles = {"unknownAsNegative": "Bilinmeyen = 0", "knownOnly": "Özgün bilinen etiketler",
+                     "previousKnown": "Önceki 4 sınıflı model"}
+    lines = [f"# OpenMIC 20 sınıflı deney · {split_title}", "",
+             f"Değerlendirilen kesit sayısı {report['clips']}. Skorlar sınıf başına kilitli eşiklerle hesaplandı.",
+             "", "| Model | Puanlama | Sınıflar | Macro F1 | Micro F1 | mAP |",
              "|---|---|---|---:|---:|---:|"]
     for policy, results in report["results"].items():
         for model, metrics in results.items():
@@ -156,12 +160,64 @@ def write_report(phase, report):
                 if group == "all" and policy == "previousKnown":
                     continue
                 row = metrics[group]
-                lines.append(f"| {model} | {policy} | {group} | {row['macroF1']:.4f} | "
+                size = 20 if group == "all" else 4
+                lines.append(f"| {model} | {policy_titles[policy]} | {size} | {row['macroF1']:.4f} | "
                              f"{row['microF1']:.4f} | {row['mAP']:.4f} |")
-    lines.extend(["", "Per-class support, metrics and confusion matrices are in the JSON report.",
-                  "Unknown-as-negative results use assumed labels. Known results use original annotations.",
-                  "Both class count and training coverage changed relative to the previous four-class run."])
+    lines.extend(["", "## Odak sınıfların F1 skorları", "",
+                  "| Model | Puanlama | Gitar | Piyano | Keman | Vokal |",
+                  "|---|---|---:|---:|---:|---:|"])
+    for policy, results in report["results"].items():
+        for model, metrics in results.items():
+            scores = " | ".join(f"{metrics['classes'][name]['f1']:.4f}" for name in FOCUS)
+            lines.append(f"| {model} | {policy_titles[policy]} | {scores} |")
+    lines.extend(["", "## İki etiketi de bilinen piyano ve gitar kesitleri", "",
+                  "| Model | Yanlış gitar uyarısı | Kaçırılan gitar | İkisi de bulundu |",
+                  "|---|---:|---:|---:|"])
+    for policy in ("knownOnly", "previousKnown"):
+        for model, metrics in report["results"][policy].items():
+            counts = [f"{row['count']}/{row['total']}" for row in metrics["pianoGuitar"].values()]
+            lines.append(f"| {model} ({policy_titles[policy]}) | " + " | ".join(counts) + " |")
+    lines.extend(["", f"[Sınıf bazında metrikler ve karışıklık matrisleri]({phase}Metrics.json)",
+                  "", "Bilinmeyen = 0 puanlaması deney varsayımına dayanır. Özgün bilinen etiketler, OpenMIC'te yanıt birleştirilmiş çiftleri içerir.",
+                  "Önceki dört sınıflı koşuyla etiket kuralı, çıktı sayısı ve eğitim kesitlerinin kapsamı birlikte değişti."])
     (DOCS / f"{phase}Results.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+
+
+def plot_test(classes, truth, mask, scores, results):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
+
+    with PdfPages(DOCS / "testFigures.pdf") as pdf:
+        for policy, rows in results.items():
+            if policy == "previousKnown":
+                continue
+            for arch, metrics in rows.items():
+                for start in range(0, len(classes), 5):
+                    fig, axes = plt.subplots(5, 2, figsize=(8.3, 11.7), layout="constrained")
+                    fig.suptitle(f"{arch} · {policy}")
+                    for i, (roc, matrix) in enumerate(axes, start):
+                        name = classes[i]
+                        row = metrics["classes"][name]
+                        used = mask[:, i] if policy == "knownOnly" else slice(None)
+                        if row["auc"] is not None:
+                            _, tp, fp = rank_counts(truth[used, i], scores[arch][used, i])
+                            roc.plot(np.r_[0, fp / row["negative"]], np.r_[0, tp / row["positive"]])
+                        roc.plot([0, 1], [0, 1], linestyle=":", color="gray")
+                        roc.set(xlim=(0, 1), ylim=(0, 1.02), xlabel="False positive rate",
+                                ylabel="True positive rate", title=f"{name} · AUC {row['auc'] if row['auc'] is None else format(row['auc'], '.3f')}")
+                        counts = [[row["tn"], row["fp"]], [row["fn"], row["tp"]]]
+                        matrix.imshow(counts, cmap="Blues")
+                        matrix.set(xticks=[0, 1], yticks=[0, 1], xticklabels=["Absent", "Present"],
+                                   yticklabels=["Absent", "Present"], xlabel="Predicted", ylabel="Label")
+                        for r in range(2):
+                            for c in range(2):
+                                val = counts[r][c]
+                                matrix.text(c, r, str(val), ha="center", va="center",
+                                            color="white" if val > max(map(max, counts))/2 else "black")
+                    pdf.savefig(fig)
+                    plt.close(fig)
 
 
 def main():
@@ -207,6 +263,8 @@ def main():
         temporary.replace(LOCK)
     write_report(phase, {"clips": len(keys), "models": identities, "thresholds": locked["thresholds"],
                          "results": results})
+    if phase == "test":
+        plot_test(classes, truth, mask, scores, results)
 
 
 if __name__ == "__main__":
