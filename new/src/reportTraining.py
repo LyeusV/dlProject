@@ -1,13 +1,19 @@
 """Record training histories and run summaries without optimizer states."""
+import argparse
 import json
 
 import torch
 
-from evaluateModels import ARCHITECTURES, DOCS, digest
+from evaluateModels import ARCHITECTURES, digest, experiment_docs
 from trainModels import EXPERIMENT
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--width", type=int, choices=(4, 20), default=20)
+    width = parser.parse_args().width
+    docs = experiment_docs(width)
+    docs.mkdir(exist_ok=True)
     results = {}
     lines = [
         "# Eğitim koşuları",
@@ -16,7 +22,7 @@ def main():
         "|---|---:|---:|---:|---:|---|",
     ]
     for arch in ARCHITECTURES:
-        run = EXPERIMENT / "models" / f"openMic{arch.title()}20c"
+        run = EXPERIMENT / "models" / f"openMic{arch.title()}{width}c"
         latest = run.with_name(run.name + "Latest.pt")
         best = run.with_name(run.name + "Best.pt")
         state = torch.load(latest, map_location="cpu", weights_only=True)
@@ -34,8 +40,8 @@ def main():
                      f"{selected['macroF1']:.4f} | {seconds/60:.2f} | {reason_label} |")
         results[arch] = dict(config=config, history=history, bestEpoch=selected["epoch"],
                              checkpoint=best.name, sha256=digest(best), stopReason=reason)
-    (DOCS / "trainingHistory.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf8")
-    (DOCS / "trainingResults.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+    (docs / "trainingHistory.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf8")
+    (docs / "trainingResults.md").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
 if __name__ == "__main__":

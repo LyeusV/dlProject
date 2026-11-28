@@ -21,6 +21,10 @@ DOCS = EXPERIMENT / "docs"
 LOCK = DOCS / "validationThresholds.json"
 
 
+def experiment_docs(width):
+    return DOCS / "focus4" if width == 4 else DOCS
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -38,12 +42,22 @@ def load_checkpoints(project, classes, width, device):
         loaded[arch] = model.to(device).eval()
         identities[arch] = dict(checkpoint=path.name, sha256=digest(path),
                                 epoch=state["history"][-1]["epoch"], classes=list(classes))
-        if width == 20 and (
+        if project == EXPERIMENT and (
             config["labelPolicy"] != "unknownAsNegative" or
             config["featureCodeHash"] != digest(EXPERIMENT / "src/audioFeatures.py")
         ):
             raise ValueError(f"Feature or label policy mismatch in {path}")
     return loaded, identities
+
+
+def load_locked(width, device):
+    path = experiment_docs(width) / LOCK.name
+    locked = json.loads(path.read_text(encoding="utf8"))
+    classes = locked["models"]["CNN"]["classes"]
+    models, identities = load_checkpoints(EXPERIMENT, classes, width, device)
+    if locked["models"] != identities:
+        raise ValueError("The checkpoint files differ from the validation lock")
+    return models, identities, locked
 
 
 def rank_counts(truth, scores):
@@ -144,19 +158,21 @@ def infer(keys, models, device, phase):
     return {name: np.concatenate(batches) for name, batches in scores.items()}
 
 
-def write_report(phase, report):
-    (DOCS / f"{phase}Metrics.json").write_text(
+def write_report(docs, phase, width, report):
+    (docs / f"{phase}Metrics.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf8")
     split_title = {"validation": "Doğrulama", "test": "Resmî test"}[phase]
     policy_titles = {"unknownAsNegative": "Bilinmeyen = 0", "knownOnly": "Özgün bilinen etiketler",
-                     "previousKnown": "Önceki 4 sınıflı model"}
-    lines = [f"# OpenMIC 20 sınıflı deney · {split_title}", "",
+                     "previousKnown": "Önceki maskeli 4 sınıflı model",
+                     "fullKnown": "20 sınıflı model · bilinen",
+                     "fullUnknownAsNegative": "20 sınıflı model · bilinmeyen = 0"}
+    lines = [f"# OpenMIC {width} sınıflı deney · {split_title}", "",
              f"Değerlendirilen kesit sayısı {report['clips']}. Skorlar sınıf başına kilitli eşiklerle hesaplandı.",
              "", "| Model | Puanlama | Sınıflar | Macro F1 | Micro F1 | mAP |",
              "|---|---|---|---:|---:|---:|"]
     for policy, results in report["results"].items():
         for model, metrics in results.items():
-            for group in ("all", "focus"):
+            for group in (("all", "focus") if width == 20 else ("focus",)):
                 if group == "all" and policy == "previousKnown":
                     continue
                 row = metrics[group]
@@ -173,29 +189,31 @@ def write_report(phase, report):
     lines.extend(["", "## İki etiketi de bilinen piyano ve gitar kesitleri", "",
                   "| Model | Yanlış gitar uyarısı | Kaçırılan gitar | İkisi de bulundu |",
                   "|---|---:|---:|---:|"])
-    for policy in ("knownOnly", "previousKnown"):
+    for policy in ("knownOnly", "previousKnown", "fullKnown"):
+        if policy not in report["results"]:
+            continue
         for model, metrics in report["results"][policy].items():
             counts = [f"{row['count']}/{row['total']}" for row in metrics["pianoGuitar"].values()]
             lines.append(f"| {model} ({policy_titles[policy]}) | " + " | ".join(counts) + " |")
     lines.extend(["", f"[Sınıf bazında metrikler ve karışıklık matrisleri]({phase}Metrics.json)",
                   "", "Bilinmeyen = 0 puanlaması deney varsayımına dayanır. Özgün bilinen etiketler, OpenMIC'te yanıt birleştirilmiş çiftleri içerir.",
-                  "Önceki dört sınıflı koşuyla etiket kuralı, çıktı sayısı ve eğitim kesitlerinin kapsamı birlikte değişti."])
-    (DOCS / f"{phase}Results.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+                  "Maskeli dört sınıflı model farklı etiket kuralı ve eğitim kapsamı kullanır."])
+    (docs / f"{phase}Results.md").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
-def plot_test(classes, truth, mask, scores, results):
+def plot_test(docs, classes, truth, mask, scores, results):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
 
-    with PdfPages(DOCS / "testFigures.pdf") as pdf:
-        for policy, rows in results.items():
-            if policy == "previousKnown":
-                continue
+    with PdfPages(docs / "testFigures.pdf") as pdf:
+        for policy in ("unknownAsNegative", "knownOnly"):
+            rows = results[policy]
             for arch, metrics in rows.items():
                 for start in range(0, len(classes), 5):
-                    fig, axes = plt.subplots(5, 2, figsize=(8.3, 11.7), layout="constrained")
+                    fig, axes = plt.subplots(min(5, len(classes)-start), 2, figsize=(8.3, 11.7),
+                                             layout="constrained", squeeze=False)
                     fig.suptitle(f"{arch} · {policy}")
                     for i, (roc, matrix) in enumerate(axes, start):
                         name = classes[i]
@@ -223,14 +241,30 @@ def plot_test(classes, truth, mask, scores, results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("validation", "test"))
-    phase = parser.parse_args().phase
+    parser.add_argument("--width", type=int, choices=(4, 20), default=20)
+    args = parser.parse_args()
+    phase, width = args.phase, args.width
+    docs = experiment_docs(width)
+    docs.mkdir(exist_ok=True)
+    lock_path = docs / LOCK.name
     classes, lookup, targets, known = read_labels()
+    full_classes = classes
+    full_focus_cols = [classes.index(name) for name in FOCUS]
+    if width == 4:
+        classes = list(FOCUS)
+        targets, known = targets[:, full_focus_cols], known[:, full_focus_cols]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    models, identities = load_checkpoints(EXPERIMENT, classes, 20, device)
     if phase == "test":
-        locked = json.loads(LOCK.read_text(encoding="utf8"))
-        if locked["models"] != identities:
-            raise ValueError("The checkpoint files differ from the validation lock")
+        models, identities, locked = load_locked(width, device)
+        if identities["CNN"]["classes"] != classes:
+            raise ValueError("Validation lock class order differs from the dataset")
+    else:
+        models, identities = load_checkpoints(EXPERIMENT, classes, width, device)
+    full_models = {}
+    if width == 4:
+        full_models, full_ids, full_lock = load_locked(20, device)
+        if full_ids["CNN"]["classes"] != full_classes:
+            raise ValueError("20-class validation lock class order differs from the dataset")
     old_models, old_id = load_checkpoints(ROOT, FOCUS, 4, device)
     old_lock = json.loads((ROOT / "docs/validationThresholds.json").read_text())
     for arch, identity in old_id.items():
@@ -243,28 +277,39 @@ def main():
             raise ValueError("Prepared test manifest differs from the official one")
     indices = [lookup[key] for key in keys]
     truth, mask = targets[indices], known[indices]
-    scores = infer(keys, {**models, **{name+"4c": model for name, model in old_models.items()}},
-                   device, phase)
+    scores = infer(keys, {**models, **{name+"Old": model for name, model in old_models.items()},
+                          **{name+"Full": model for name, model in full_models.items()}}, device, phase)
     if phase == "validation":
         locked = {"models": identities, "thresholds": {
             name: [threshold(truth[:, i], scores[name][:, i]) for i in range(len(classes))]
             for name in models}}
     results = {"unknownAsNegative": {}, "knownOnly": {}, "previousKnown": {}}
+    comparison_models = {"previousKnown": old_id}
+    if width == 4:
+        results.update(fullUnknownAsNegative={}, fullKnown={})
+        comparison_models["full"] = full_ids
     focus_cols = [classes.index(name) for name in FOCUS]
     for name in models:
         th = locked["thresholds"][name]
         results["unknownAsNegative"][name] = evaluate(classes, truth, np.ones_like(mask), scores[name], th)
         results["knownOnly"][name] = evaluate(classes, truth, mask, scores[name], th)
         results["previousKnown"][name] = evaluate(FOCUS, truth[:, focus_cols], mask[:, focus_cols],
-                                                  scores[name+"4c"], old_lock[name]["thresholds"])
+                                                  scores[name+"Old"], old_lock[name]["thresholds"])
+        if width == 4:
+            full_scores = scores[name+"Full"][:, full_focus_cols]
+            full_thresholds = [full_lock["thresholds"][name][i] for i in full_focus_cols]
+            results["fullUnknownAsNegative"][name] = evaluate(classes, truth, np.ones_like(mask),
+                                                              full_scores, full_thresholds)
+            results["fullKnown"][name] = evaluate(classes, truth, mask, full_scores, full_thresholds)
     if phase == "validation":
-        temporary = LOCK.with_suffix(".tmp")
+        temporary = lock_path.with_suffix(".tmp")
         temporary.write_text(json.dumps(locked, indent=2) + "\n", encoding="utf8")
-        temporary.replace(LOCK)
-    write_report(phase, {"clips": len(keys), "models": identities, "thresholds": locked["thresholds"],
-                         "results": results})
+        temporary.replace(lock_path)
+    write_report(docs, phase, width, {"clips": len(keys), "models": identities,
+                                      "comparisonModels": comparison_models,
+                                      "thresholds": locked["thresholds"], "results": results})
     if phase == "test":
-        plot_test(classes, truth, mask, scores, results)
+        plot_test(docs, classes, truth, mask, scores, results)
 
 
 if __name__ == "__main__":

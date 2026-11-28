@@ -12,7 +12,7 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from audioFeatures import BANDS, FRAME, HOP, SAMPLE_RATE
-from experimentData import read_labels, split_keys
+from experimentData import FOCUS, read_labels, split_keys
 from readCache import DATA, read_cache
 
 EXPERIMENT = Path(__file__).resolve().parents[1]
@@ -221,6 +221,7 @@ def save_checkpoint(path, state):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("architecture", choices=("CNN", "LSTM", "RNN"))
+    parser.add_argument("--width", type=int, choices=(4, 20), default=20)
     parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--hidden", type=int, default=64)
@@ -232,7 +233,7 @@ def main():
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     architecture = args.architecture
-    args.run = args.run or f"openMic{architecture.title()}20c"
+    args.run = args.run or f"openMic{architecture.title()}{args.width}c"
     if not args.run.isascii() or not args.run.isalnum():
         parser.error("Use an ASCII alphanumeric run name")
     if min(args.epochs, args.batch_size, args.hidden, args.patience) < 1 or args.lr <= 0:
@@ -253,6 +254,9 @@ def main():
     cache = read_cache()
     cache_seconds = time.perf_counter() - started
     classes, lookup, targets, _ = read_labels()
+    if args.width == 4:
+        targets = targets[:, [classes.index(name) for name in FOCUS]]
+        classes = list(FOCUS)
     masks = np.ones_like(targets, dtype=bool)
 
     tr_keys, tr_feat, tr_y, tr_m = load_split("train", args.train_limit, lookup, targets, masks, seed, cache)
