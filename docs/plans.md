@@ -1,4 +1,4 @@
-﻿# Geliştirme planı ve deney kayıtları
+# Geliştirme planı ve deney kayıtları
 
 **Ders teslimi**, bir müzik kaydında duyulan odak enstrümanları ve vokali (**gitar, piyano, keman, vokal**) tahmin eden çok etiketli bir derin öğrenme sistemidir. Kapak bilgileri, bölüm sırası ve zorunlu diyagramlar [ders yönergesinde](courseRequirements.md) izlenir.
 
@@ -110,3 +110,27 @@ Doğrulama kümesinde seçilen eşikler ([validationThresholds.json](validationT
 - **Log-Mel doğrusal özet:** Macro F1 **0,8479** (Gitar 0,9082 · Piyano 0,9091 · Keman 0,7097 · Vokal 0,8647)
 - **VGGish doğrusal özet:** Macro F1 **0,9284** (Gitar 0,9608 · Piyano 0,9517 · Keman 0,8532 · Vokal 0,9481)
 - Sıfırdan eğitilen **2D CNN (`0,9301` doğrulama Macro F1)**, zaman-frekans örüntülerini doğrudan işleyerek önceden eğitilmiş VGGish özetinin doğrulama başarısını yakalayıp geçmiştir.
+## Valse kaydında gitar ve piyano tahminleri
+
+Evgeny Grinko - Valse.mp3 için yerel `temp/docs/tempUploadHistory.json` dosyasındaki 28 Kasım 2026 tarihli son analizde 43 örtüşen pencere bulunuyor. Dört sınıflı modellerin sabit doğrulama eşiklerinde CNN 19, LSTM 17, RNN 2 pencerede gitar bildirdi. Her model 40 pencerede piyano bildirdi. Her birinin gitar bildirip piyano bildirmediği bir pencere vardı. Bunlar model kararlarıdır. Kaydın pencere düzeyinde doğrulanmış enstrüman etiketleri bulunmuyor.
+
+OpenMIC-2018 etiketleri, hazırlanmış eğitim ve doğrulama bölümleri, `Y_mask` ve 0,5 uzlaşma eşiği kullanıldığında, eğitimde piyano bulunan 750 kesitin 46'sında gitarın yokluğu biliniyor. 698'inde gitar etiketi bilinmiyor. Doğrulamada piyano bulunan 135 kesitin altısında gitarın yokluğu biliniyor. Bu altı sesin log-Mel gösterimleri üzerinde dört sınıflı Best modelleri sabit eşiklerle değerlendirildi. CNN bir kesitte gitar bildirdi ve beşinde piyanoyu buldu. LSTM ve RNN altısında da piyanoyu buldu ve hiçbirinde gitar bildirmedi. Bu alt küme tek başına güvenilir bir hata oranı tahmini için küçüktür.
+
+### Piyano ve gitar için kayıt bazında hata analizi
+
+28 Kasım 2026 tarihinde üç model, iki etiketi de bilinen ve bu enstrümanlardan en az birini içeren bütün doğrulama ve resmî test kesitlerinde karşılaştırıldı. Her 10 saniyelik kesit ayrı bir `track_id` taşıyor. Doğrulamada 27 kayıt ve 23 sanatçı, testte 43 kayıt ve 32 sanatçı var. Gruplar yalnızca piyano ile gitarın etiketlerini tanımlar. Başka enstrümanlar da duyulabilir. Beklenen kararlar OpenMIC uzlaşma etiketlerine dayanır (varlık eşiği 0,5). [Kayıt bazında etiketler, skorlar ve kararlar](pianoGuitarDecisions.csv)
+
+Her model hücresindeki üç sayı sırasıyla piyano saptanan, gitar saptanan ve **iki kararı da doğru olan** kayıt sayısıdır.
+
+| Bölüm | OpenMIC etiketleri | Kayıt | Sanatçı | CNN | LSTM | RNN |
+|---|---|---:|---:|---|---|---|
+| Doğrulama | Piyano var, gitar yok | 6 | 6 | 5 / 1 / 5 | 6 / 0 / 6 | 6 / 0 / 6 |
+| Doğrulama | Gitar var, piyano yok | 18 | 18 | 0 / 18 / 18 | 3 / 18 / 15 | 5 / 17 / 12 |
+| Doğrulama | İkisi de var | 3 | 1 | 2 / 3 / 2 | 2 / 3 / 2 | 0 / 3 / 0 |
+| Test | Piyano var, gitar yok | 18 | 12 | 17 / 0 / 17 | 18 / 0 / 18 | 17 / 0 / 17 |
+| Test | Gitar var, piyano yok | 24 | 20 | 2 / 23 / 21 | 5 / 21 / 17 | 5 / 21 / 18 |
+| Test | İkisi de var | 1 | 1 | 0 / 1 / 0 | 0 / 1 / 0 | 0 / 1 / 0 |
+
+CNN, *Rat and Cat* doğrulama kesitinde piyanoya %17,2 ve gitara %83,7 verdi. Buna karşılık Evgeny Grinko'nun *Sunset* kesitinde üç model de piyanoyu buldu, gitar skorları %4'ün altında kaldı. Birlikte etiketlenmiş tek test kaydı olan *Lavender* kesitinde üçü de gitarı bulurken piyanoyu kaçırdı. Üç doğrulama kaydı da aynı sanatçıdan geldiği için iki enstrümanın birlikte duyulduğu kayıtlar hakkında genelleme sınırlıdır.
+
+Deneyi yeniden çalıştırmak için proje kökünde `python src/evaluatePianoGuitar.py` kullanılır. Betik OpenMIC-2018 seslerinden ortak log-Mel özelliklerini çıkarır, dört sınıflı Best ağırlıklarının SHA-256 değerlerini ve sınıf sırasını eşik kaydıyla karşılaştırır, ardından kesit kararlarını CSV'ye yazar. Doğrulama bölümü daha önce model ve eşik seçiminde kullanılmıştır. Resmî test sonuçları sabit modellerin geriye dönük hata analizidir. [Sabit eşikler ve model kimlikleri](validationThresholds.json)
