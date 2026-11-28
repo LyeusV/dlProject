@@ -2,7 +2,9 @@
 
 Derin Öğrenmeye Giriş ders projesi. Amaç, bir müzik kaydında **gitar (`guitar`), piyano (`piano`), keman (`violin`) ve vokal (`voice`)** varlığını ve tahmin olasılıklarını çok etiketli (multi-label) olarak tespit etmektir. Bir kesitte birden fazla kaynak aynı anda bulunabilir. OpenMIC-2018 her kesitte yalnızca bazı sınıfları etiketlediği için eğitim kaybı ve değerlendirme metrikleri sadece bilinen etiketleri (`Y_mask`) kullanır.
 
-Projede ortak 498 × 64 log-Mel temsili üzerinde sıfırdan eğitilen üç mimari karşılaştırılır:
+Ders teslimi iki deneyi kapsar. **20 sınıflı ana deneyde** her mimari 12.006 farklı kesitle eğitildi ve dersin 10.000 örnek eşiği eğitim kümesinde aşıldı. **Dört sınıflı odak deneyde** 3.604 eğitim, 863 doğrulama ve 1.595 test kesiti kullanıldı. Demodaki modeller bu ikinci deneyden gelir. CNN’in %88,47 test accuracy’si bu dört hedefin bilinen etiketleri üzerinden hesaplandı. [İki deneyin karşılaştırması ve veri kapsamı](docs/plans.md#deneylerin-kapsamı)
+
+Odak deneyde ortak 498 × 64 log-Mel temsili üzerinde sıfırdan eğitilen üç mimari karşılaştırılır:
 - **Standart RNN (`InstrumentRnn`):** Çift yönlü 2 katmanlı tanh RNN + Attention/Mean/Max zaman havuzlaması.
 - **LSTM (`InstrumentLstm`):** Çift yönlü 2 katmanlı LSTM + Attention/Mean/Max zaman havuzlaması.
 - **2D CNN (`InstrumentCnn`):** BatchNorm ve Dropout destekli 6 evrişim katmanlı 2D CNN + Mean/Max zaman havuzlaması.
@@ -70,9 +72,18 @@ Ayrıca sabit log-Mel özetleri ile önceden eğitilmiş VGGish gömmelerinin d�
 
 Sonuçlar [temsil karşılaştırma raporuna](docs/representationResults.md) yazılır.
 
-## Tekil ses kaydı / şarkı tahmini (`predictAudio.py`)
+## Web arayüzü ve ses kaydı yükleme (`web/index.html` & `serveApp.py`)
 
-Herhangi bir MP3, WAV veya OGG kaydını 10 saniyelik pencerelere bölerek dört hedef sınıf için olasılık ve var/yok tahmini almak için:
+Arayüz sıfır dış bağımlılıklı tek bir HTML/JS sayfasından ([web/index.html](web/index.html)) ve Python'ın yerleşik `http.server` modülüyle çalışan yerel tahmin sunucusundan ([src/serveApp.py](src/serveApp.py)) oluşur:
+
+1. **Tek tıkla statik mod:** `web/index.html` dosyasına doğrudan çift tıklayarak tarayıcıda açabilir, resmî OpenMIC test kümesinden seçilmiş 8 gerçek kesiti dinleyip **2D CNN, BiLSTM, BiRNN ve VGGish** tahminlerini karşılaştırabilirsin.
+2. **Canlı dosya yükleme modu (MP3 / WAV / OGG / FLAC):** Kendi ses dosyalarını sürükle-bırak ile yükleyip üç modelle aynı anda analiz etmek için:
+
+```powershell
+.\.venv\Scripts\python.exe .\src\serveApp.py
+```
+
+Bu komut `http://127.0.0.1:8000` adresinde sunucuyu başlatır ve tarayıcıyı otomatik açar. Ayrıca komut satırından tekil ses analizi için:
 
 ```powershell
 .\.venv\Scripts\python.exe .\src\predictAudio.py dataset\openmic-2018\audio\001\001383_134400.ogg --model CNN

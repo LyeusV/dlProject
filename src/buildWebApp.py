@@ -1,8 +1,6 @@
-"""Build an interactive HTML listening demo with real official test clips and live model comparisons."""
-import base64
+"""Generate the single-page HTML application (web/index.html) with file upload and official test clips."""
 import csv
 import json
-from pathlib import Path
 
 import numpy as np
 import soundfile as sf
@@ -11,6 +9,7 @@ from scipy.special import expit
 
 from audioFeatures import TARGET_CLASSES, log_mel
 from compareRepresentations import summary
+from predictAudio import DISPLAY_ORDER, LABELS_TR, compute_waveform_bars
 from prepareFeatures import audio_path
 from trainLstm import DATA, ROOT, InstrumentCnn, InstrumentLstm, InstrumentRnn
 
@@ -25,29 +24,11 @@ DEMO_CLIPS = [
     ("091495_57600", "Piyano + Keman (4 sınıf etiketli)", "Piyano VAR · Keman VAR · Gitar YOK · Vokal YOK"),
 ]
 
-LABELS_TR = {
-    "guitar": "Gitar",
-    "piano": "Piyano",
-    "voice": "Vokal",
-    "violin": "Keman",
-}
-DISPLAY_ORDER = ["guitar", "piano", "voice", "violin"]
-
-
-def waveform_bars(path, count=72):
-    samples, _ = sf.read(path, dtype="float32", always_2d=True)
-    mono = np.abs(samples.mean(axis=1))
-    chunks = np.array_split(mono, count)
-    peaks = np.array([float(np.sqrt(np.mean(c ** 2))) if len(c) else 0.0 for c in chunks])
-    if peaks.max() > 1e-6:
-        peaks = peaks / peaks.max()
-    return [round(max(0.12, min(1.0, float(v))), 3) for v in peaks]
-
 
 def main():
-    mapping = json.loads((DATA / "class-map.json").read_text())
+    mapping = json.loads((DATA / "class-map.json").read_text(encoding="utf8"))
     cols = [mapping[c] for c in TARGET_CLASSES]
-    test_set = set((DATA / "partitions/split01_test.csv").read_text().splitlines())
+    test_set = set((DATA / "partitions/split01_test.csv").read_text(encoding="utf8").splitlines())
 
     with np.load(DATA / "openmic-2018.npz", allow_pickle=True, encoding="latin1") as archive:
         lookup = {k: i for i, k in enumerate(archive["sample_key"])}
@@ -61,7 +42,7 @@ def main():
             if row["sample_key"] in {k for k, _, _ in DEMO_CLIPS}:
                 meta[row["sample_key"]] = row
 
-    lock = json.loads((ROOT / "docs/validationThresholds.json").read_text())
+    lock = json.loads((ROOT / "docs/validationThresholds.json").read_text(encoding="utf8"))
     models = {}
     for name, (run, constructor) in [
         ("CNN", ("openMicCnn4c", InstrumentCnn)),
@@ -82,7 +63,8 @@ def main():
             raise ValueError(f"Demo clip {key} is not in official test split!")
         row = lookup[key]
         ogg_path = audio_path(key)
-        b64_audio = base64.b64encode(ogg_path.read_bytes()).decode("ascii")
+        samples, _ = sf.read(ogg_path, dtype="float32", always_2d=True)
+        mono = samples.mean(axis=1)
         mel = log_mel(ogg_path)
         tensor = torch.from_numpy(mel).unsqueeze(0)
 
@@ -127,8 +109,12 @@ def main():
                 artist=info.get("artist_name", "Bilinmeyen Sanatçı"),
                 title=info.get("track_title", key),
                 license=info.get("license", "CC"),
-                audio=f"data:audio/ogg;base64,{b64_audio}",
-                bars=waveform_bars(ogg_path),
+                file=f"{key}.ogg",
+                durationSeconds=10.0,
+                windowsAnalyzed=1,
+                audioServer=f"/audio/{key}.ogg",
+                audioRelative=f"../dataset/openmic-2018/audio/{key[:3]}/{key}.ogg",
+                bars=compute_waveform_bars(mono),
                 truth=truth,
                 predictions=preds,
             )
@@ -139,10 +125,10 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enstrüman ve Vokal Tespiti · Resmî Test Dinleme Paneli</title>
+<title>Çoklu Müzik Enstrümanı ve Vokal Tespiti</title>
 <style>
   :root {{
-    --bg: #0f1318;
+    --bg: #0d1117;
     --card: #161b22;
     --card-alt: #1c222b;
     --border: #2a323f;
@@ -157,28 +143,123 @@ def main():
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0;
-    padding: 2rem 1rem 4rem;
+    padding: 1.75rem 1rem 4rem;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
     line-height: 1.5;
   }}
   .container {{
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
   }}
   header {{
-    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
   }}
   h1 {{
-    font-size: 1.55rem;
-    margin: 0 0 0.35rem;
+    font-size: 1.5rem;
+    margin: 0 0 0.25rem;
     font-weight: 650;
   }}
   .lead {{
     color: var(--muted);
     margin: 0;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+    max-width: 680px;
+  }}
+  .server-badge {{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.38rem 0.75rem;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }}
+  .server-badge .dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--amber);
+  }}
+  .server-badge.online {{
+    color: #3dd68c;
+    border-color: rgba(25, 179, 107, 0.35);
+  }}
+  .server-badge.online .dot {{
+    background: var(--green);
+  }}
+  .upload-card {{
+    background: var(--card);
+    border: 1.5px dashed #3b4659;
+    border-radius: 16px;
+    padding: 1.15rem 1.4rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: all 0.15s ease;
+  }}
+  .upload-card.dragover {{
+    border-color: var(--blue);
+    background: #182334;
+  }}
+  .upload-info {{
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }}
+  .upload-icon {{
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #1b283d;
+    border: 1px solid #30476e;
+    color: #8ab4f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }}
+  .upload-title {{
+    font-weight: 650;
+    font-size: 0.98rem;
+    margin: 0;
+  }}
+  .upload-sub {{
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin: 0.15rem 0 0;
+  }}
+  .upload-actions {{
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }}
+  .btn-primary {{
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 0.55rem 1.05rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }}
+  .btn-primary:hover {{
+    background: #3d75d2;
   }}
   .toolbar {{
     display: flex;
@@ -189,8 +270,8 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 0.85rem 1.1rem;
-    margin-bottom: 1.25rem;
+    padding: 0.8rem 1.1rem;
+    margin-bottom: 1.1rem;
   }}
   .model-group {{
     display: flex;
@@ -202,8 +283,8 @@ def main():
     color: var(--muted);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.88rem;
+    padding: 0.42rem 0.82rem;
+    font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -226,8 +307,8 @@ def main():
   }}
   .clip-tabs {{
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.55rem;
     margin-bottom: 1.25rem;
   }}
   .clip-tab {{
@@ -235,7 +316,7 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 11px;
-    padding: 0.7rem 0.85rem;
+    padding: 0.65rem 0.85rem;
     color: var(--text);
     cursor: pointer;
     transition: all 0.15s ease;
@@ -251,14 +332,14 @@ def main():
   }}
   .clip-tab .tag {{
     display: inline-block;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: #8ab4f8;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.15rem;
   }}
   .clip-tab .title {{
     display: block;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -266,9 +347,9 @@ def main():
   }}
   .clip-tab .sub {{
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
-    margin-top: 0.15rem;
+    margin-top: 0.12rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -286,7 +367,7 @@ def main():
     justify-content: space-between;
     align-items: flex-start;
     gap: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
   }}
   .song-meta {{
     display: flex;
@@ -319,7 +400,7 @@ def main():
   audio {{
     width: 100%;
     height: 38px;
-    margin: 0.4rem 0 0.8rem;
+    margin: 0.35rem 0 0.7rem;
     border-radius: 8px;
   }}
   .waveform {{
@@ -329,27 +410,28 @@ def main():
     gap: 4px;
     height: 92px;
     padding: 0.75rem 0.5rem;
-    margin: 0.4rem 0 1.4rem;
-    background: rgba(15, 19, 24, 0.55);
+    margin: 0.35rem 0 1.35rem;
+    background: rgba(13, 17, 23, 0.6);
     border-radius: 12px;
     border: 1px solid rgba(255, 255, 255, 0.04);
+    cursor: pointer;
   }}
   .wave-bar {{
     flex: 1;
     background: var(--blue);
     border-radius: 99px;
     min-height: 8px;
-    opacity: 0.72;
-    transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    opacity: 0.7;
+    transition: opacity 0.15s ease, background 0.15s ease;
   }}
   .wave-bar.played {{
     opacity: 1;
-    background: #6ea2f5;
+    background: #72a7fb;
   }}
   .section-title {{
     font-size: 1.02rem;
     font-weight: 650;
-    margin: 0 0 1rem;
+    margin: 0 0 0.9rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -361,7 +443,7 @@ def main():
   }}
   .source-row {{
     display: grid;
-    grid-template-columns: 90px 1fr 64px 28px 115px;
+    grid-template-columns: 88px 1fr 62px 28px auto;
     align-items: center;
     gap: 0.85rem;
     padding: 0.65rem 0;
@@ -380,7 +462,6 @@ def main():
     background: rgba(255, 255, 255, 0.06);
     border-radius: 99px;
     overflow: hidden;
-    position: relative;
   }}
   .bar-fill {{
     height: 100%;
@@ -424,6 +505,7 @@ def main():
     border-radius: 6px;
     text-align: center;
     font-weight: 600;
+    min-width: 108px;
   }}
   .truth-VAR {{
     background: rgba(25, 179, 107, 0.14);
@@ -443,7 +525,7 @@ def main():
   .compare-table {{
     width: 100%;
     border-collapse: collapse;
-    margin-top: 1.4rem;
+    margin-top: 1.35rem;
     font-size: 0.85rem;
     background: var(--card-alt);
     border-radius: 12px;
@@ -466,10 +548,23 @@ def main():
   .compare-table tr:last-child td {{
     border-bottom: none;
   }}
+  .timeline-box {{
+    margin-top: 1.25rem;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    display: none;
+  }}
+  .timeline-box h3 {{
+    margin: 0 0 0.6rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }}
   @media (max-width: 640px) {{
     .source-row {{
-      grid-template-columns: 74px 1fr 52px 24px 92px;
-      gap: 0.5rem;
+      grid-template-columns: 74px 1fr 50px 24px auto;
+      gap: 0.45rem;
     }}
   }}
 </style>
@@ -477,16 +572,36 @@ def main():
 <body>
 <div class="container">
   <header>
-    <h1>Çoklu Müzik Enstrümanı ve Vokal Tespiti · Test Paneli</h1>
-    <p class="lead">OpenMIC-2018 resmî test kümesinden seçilen gerçek 10 saniyelik kesitler. Yukarıdan modeli (<b>2D CNN</b>, <b>LSTM</b>, <b>RNN</b> veya referans <b>VGGish</b>) ve test kesitini seçerek tahmin oranlarını gerçek etiketlerle karşılaştırabilirsin.</p>
+    <div>
+      <h1>Derin Öğrenme Tabanlı Çoklu Enstrüman ve Vokal Tespiti</h1>
+      <p class="lead">İster bilgisayarından bir <b>MP3 / WAV / OGG</b> şarkı yükle, ister aşağıdaki <b>resmî OpenMIC test kesitlerinden</b> birine tıklayarak <b>2D CNN, BiLSTM ve BiRNN</b> modellerini canlı karşılaştır.</p>
+    </div>
+    <div class="server-badge" id="serverBadge">
+      <span class="dot"></span>
+      <span id="serverText">Statik Test Modu</span>
+    </div>
   </header>
+
+  <div class="upload-card" id="dropZone">
+    <div class="upload-info">
+      <div class="upload-icon">♪</div>
+      <div>
+        <p class="upload-title" id="uploadTitle">Ses Dosyası Yükle veya Sürükle Bırak (MP3, WAV, OGG, FLAC)</p>
+        <p class="upload-sub" id="uploadSub">Şarkı 10 saniyelik pencerelere bölünür ve CNN, LSTM, RNN modelleriyle aynı anda analiz edilir.</p>
+      </div>
+    </div>
+    <div class="upload-actions">
+      <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.flac,audio/*" hidden>
+      <button class="btn-primary" id="uploadBtn" onclick="document.getElementById('fileInput').click()">Dosya Seç</button>
+    </div>
+  </div>
 
   <div class="toolbar">
     <div class="model-group" id="modelButtons">
       <button class="model-btn active" data-model="CNN">2D CNN (Test F1: %91.3)</button>
       <button class="model-btn" data-model="LSTM">BiLSTM (Test F1: %87.7)</button>
       <button class="model-btn" data-model="RNN">BiRNN (Test F1: %87.1)</button>
-      <button class="model-btn" data-model="VGGish">VGGish Referans (Val F1: %92.8)</button>
+      <button class="model-btn" data-model="VGGish" id="vggBtn">VGGish Referans (Val F1: %92.8)</button>
     </div>
     <div class="metric-pill" id="modelSummary">Seçili model: <b>openMicCnn4cBest.pt</b> · mAP: <b>0.9671</b> · AUC: <b>0.9489</b></div>
   </div>
@@ -505,19 +620,19 @@ def main():
     </div>
 
     <audio id="audioPlayer" controls preload="metadata"></audio>
-    <div class="waveform" id="waveform"></div>
+    <div class="waveform" id="waveform" title="Şarkı konumuna gitmek için tıkla"></div>
 
     <div class="section-title">
       <div>Tespit edilen ses kaynakları</div>
-      <span id="thresholdNote">Karar eşiği doğrulama kümesinde kalibre edilmiştir</span>
+      <span id="thresholdNote">Karar eşikleri doğrulama kümesinde kalibre edilmiştir</span>
     </div>
     <div id="barsContainer"></div>
 
     <table class="compare-table">
       <thead>
-        <tr>
+        <tr id="compareHeader">
           <th>Kaynak</th>
-          <th>Gerçek Etiket (OpenMIC)</th>
+          <th>Gerçek Etiket</th>
           <th>2D CNN</th>
           <th>BiLSTM</th>
           <th>BiRNN</th>
@@ -526,11 +641,16 @@ def main():
       </thead>
       <tbody id="compareBody"></tbody>
     </table>
+
+    <div class="timeline-box" id="timelineBox">
+      <h3>10 Saniyelik Pencere Zaman Çizelgesi (<span id="timelineModelName">CNN</span>)</h3>
+      <div id="timelineContent"></div>
+    </div>
   </div>
 </div>
 
 <script>
-const CLIPS = {json.dumps(items, ensure_ascii=False)};
+const PRESET_CLIPS = {json.dumps(items, ensure_ascii=False)};
 const ORDER = {json.dumps(DISPLAY_ORDER)};
 const LABELS = {json.dumps(LABELS_TR, ensure_ascii=False)};
 const MODEL_INFO = {{
@@ -540,33 +660,80 @@ const MODEL_INFO = {{
   VGGish: "Seçili model: <b>vggishFourSources.npz</b> · Doğrulama Macro F1: <b>0.9284</b> · Önceden eğitilmiş AudioSet referansı"
 }};
 
+let allClips = [...PRESET_CLIPS];
 let activeClipIndex = 0;
 let activeModel = "CNN";
+let serverOnline = false;
 
 const tabsEl = document.getElementById("clipTabs");
 const playerEl = document.getElementById("audioPlayer");
 const waveEl = document.getElementById("waveform");
 const barsEl = document.getElementById("barsContainer");
 const compareEl = document.getElementById("compareBody");
+const compareHeaderEl = document.getElementById("compareHeader");
+const vggBtnEl = document.getElementById("vggBtn");
+const timelineBoxEl = document.getElementById("timelineBox");
+const timelineContentEl = document.getElementById("timelineContent");
+
+function formatDuration(sec) {{
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return `${{String(m).padStart(2, "0")}}:${{String(s).padStart(2, "0")}}`;
+}}
+
+async function checkServer() {{
+  try {{
+    const res = await fetch("http://127.0.0.1:8000/api/health");
+    if (res.ok) {{
+      serverOnline = true;
+      const badge = document.getElementById("serverBadge");
+      badge.classList.add("online");
+      document.getElementById("serverText").textContent = "Canlı Tahmin Sunucusu Aktif";
+    }}
+  }} catch (e) {{
+    serverOnline = false;
+  }}
+}}
 
 function renderTabs() {{
-  tabsEl.innerHTML = CLIPS.map((clip, i) => `
+  tabsEl.innerHTML = allClips.map((clip, i) => `
     <button class="clip-tab ${{i === activeClipIndex ? 'active' : ''}}" onclick="selectClip(${{i}})">
-      <span class="tag">#${{i + 1}} · ${{clip.category}}</span>
-      <span class="title">${{clip.artist}} — ${{clip.title}}</span>
+      <span class="tag">${{clip.isUploaded ? '★ Yüklenen Dosya' : '#' + (i + 1) + ' · ' + clip.category}}</span>
+      <span class="title">${{clip.isUploaded ? clip.file : clip.artist + ' — ' + clip.title}}</span>
       <span class="sub">${{clip.subtitle}}</span>
     </button>
   `).join("");
 }}
 
 function renderStage(reloadAudio = false) {{
-  const clip = CLIPS[activeClipIndex];
-  document.getElementById("songTitle").textContent = `${{clip.artist}} — ${{clip.title}} (${{clip.key}}.ogg)`;
-  document.getElementById("songSub").textContent = `00:10 · Resmî test kesiti (${{clip.category}}) · ${{clip.subtitle}}`;
+  const clip = allClips[activeClipIndex];
+  const hasVgg = Boolean(clip.predictions.VGGish);
+  vggBtnEl.style.display = hasVgg ? "inline-block" : "none";
+  if (!hasVgg && activeModel === "VGGish") {{
+    activeModel = "CNN";
+    document.querySelectorAll(".model-btn").forEach(b => b.classList.toggle("active", b.dataset.model === "CNN"));
+  }}
+
+  const titleText = clip.isUploaded
+    ? clip.file
+    : `${{clip.artist}} — ${{clip.title}} (${{clip.file}})`;
+  const durText = formatDuration(clip.durationSeconds || 10);
+  const subText = clip.isUploaded
+    ? `${{durText}} · Analiz tamamlandı (${{clip.windowsAnalyzed}} kesit incelendi)`
+    : `${{durText}} · Analiz tamamlandı · ${{clip.subtitle}}`;
+
+  document.getElementById("songTitle").textContent = titleText;
+  document.getElementById("songSub").textContent = subText;
   document.getElementById("modelSummary").innerHTML = MODEL_INFO[activeModel];
 
   if (reloadAudio) {{
-    playerEl.src = clip.audio;
+    if (clip.blobUrl) {{
+      playerEl.src = clip.blobUrl;
+    }} else if (location.protocol.startsWith("http")) {{
+      playerEl.src = clip.audioServer;
+    }} else {{
+      playerEl.src = clip.audioRelative;
+    }}
   }}
 
   waveEl.innerHTML = clip.bars.map(h => `<div class="wave-bar" style="height:${{Math.round(h * 100)}}%"></div>`).join("");
@@ -574,9 +741,11 @@ function renderStage(reloadAudio = false) {{
   const modelPreds = clip.predictions[activeModel];
   barsEl.innerHTML = ORDER.map(cls => {{
     const p = modelPreds[cls];
-    const t = clip.truth[cls];
     const clsState = p.present ? "present" : "absent";
     const icon = p.present ? "✓" : "−";
+    const truthCell = clip.truth
+      ? `<div class="truth-badge truth-${{clip.truth[cls]}}">Gerçek: ${{clip.truth[cls]}}</div>`
+      : `<div class="truth-badge truth-${{p.present ? 'VAR' : 'YOK'}}">Eşik: %${{Math.round(p.threshold)}}</div>`;
     return `
       <div class="source-row">
         <div class="source-name">${{LABELS[cls]}}</div>
@@ -584,27 +753,52 @@ function renderStage(reloadAudio = false) {{
           <div class="bar-fill ${{clsState}}" style="width: ${{Math.max(2, p.percent)}}%"></div>
         </div>
         <div class="source-pct">%${{Math.round(p.percent)}}</div>
-        <div><span class="status-icon ${{clsState}}" title="Eşik: %${{p.threshold}}">${{icon}}</span></div>
-        <div class="truth-badge truth-${{t}}">Gerçek: ${{t}}</div>
+        <div><span class="status-icon ${{clsState}}" title="Karar eşiği: %${{p.threshold}}">${{icon}}</span></div>
+        ${{truthCell}}
       </div>
     `;
   }}).join("");
 
+  const modelCols = hasVgg ? ["CNN", "LSTM", "RNN", "VGGish"] : ["CNN", "LSTM", "RNN"];
+  compareHeaderEl.innerHTML = `
+    <th>Kaynak</th>
+    ${{clip.truth ? '<th>Gerçek Etiket</th>' : ''}}
+    <th>2D CNN</th>
+    <th>BiLSTM</th>
+    <th>BiRNN</th>
+    ${{hasVgg ? '<th>VGGish</th>' : ''}}
+  `;
   compareEl.innerHTML = ORDER.map(cls => {{
-    const t = clip.truth[cls];
-    const cells = ["CNN", "LSTM", "RNN", "VGGish"].map(m => {{
+    const truthTd = clip.truth
+      ? `<td><span class="truth-badge truth-${{clip.truth[cls]}}">${{clip.truth[cls]}}</span></td>`
+      : "";
+    const cells = modelCols.map(m => {{
       const p = clip.predictions[m][cls];
       const color = p.present ? "#3dd68c" : "#8b949e";
       return `<td style="color:${{color}}; font-weight:${{m === activeModel ? '700' : '400'}}">%${{p.percent.toFixed(1)}} (${{p.present ? 'Var' : 'Yok'}})</td>`;
     }}).join("");
-    return `
-      <tr>
-        <td>${{LABELS[cls]}}</td>
-        <td><span class="truth-badge truth-${{t}}">${{t}}</span></td>
-        ${{cells}}
-      </tr>
-    `;
+    return `<tr><td>${{LABELS[cls]}}</td>${{truthTd}}${{cells}}</tr>`;
   }}).join("");
+
+  if (clip.timelines && clip.timelines[activeModel] && clip.timelines[activeModel].length > 1) {{
+    timelineBoxEl.style.display = "block";
+    document.getElementById("timelineModelName").textContent = activeModel;
+    const rows = clip.timelines[activeModel].map(w => {{
+      const badges = ORDER.map(cls => {{
+        const val = w.scores[cls];
+        const th = clip.predictions[activeModel][cls].threshold;
+        const hi = val >= th;
+        return `<span style="display:inline-block;margin-left:0.5rem;color:${{hi ? '#3dd68c' : '#8b949e'}}">${{LABELS[cls]}}: <b>%${{Math.round(val)}}</b></span>`;
+      }}).join("");
+      return `<div style="padding:0.35rem 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:0.82rem;display:flex;justify-content:space-between;flex-wrap:wrap">
+        <span style="color:var(--muted)">${{formatDuration(w.start)}} – ${{formatDuration(w.end)}}</span>
+        <div>${{badges}}</div>
+      </div>`;
+    }}).join("");
+    timelineContentEl.innerHTML = rows;
+  }} else {{
+    timelineBoxEl.style.display = "none";
+  }}
 }}
 
 function selectClip(index) {{
@@ -612,6 +806,73 @@ function selectClip(index) {{
   renderTabs();
   renderStage(true);
 }}
+
+async function handleFileUpload(file) {{
+  if (!file) return;
+  const titleEl = document.getElementById("uploadTitle");
+  const subEl = document.getElementById("uploadSub");
+  titleEl.textContent = `Analiz ediliyor: ${{file.name}}...`;
+  subEl.textContent = "Log-Mel spektrogramı çıkarılıyor ve CNN, LSTM, RNN modelleri çalıştırılıyor...";
+  try {{
+    const endpoint = location.protocol.startsWith("http")
+      ? "/api/predict"
+      : "http://127.0.0.1:8000/api/predict";
+    const res = await fetch(endpoint, {{
+      method: "POST",
+      headers: {{
+        "Content-Type": "application/octet-stream",
+        "X-File-Name": encodeURIComponent(file.name)
+      }},
+      body: file
+    }});
+    const data = await res.json();
+    if (!res.ok || data.error) {{
+      throw new Error(data.error || "Sunucu hatası");
+    }}
+    const blobUrl = URL.createObjectURL(file);
+    const detected = ORDER
+      .filter(c => data.predictions.CNN[c].present)
+      .map(c => LABELS[c]);
+    const newClip = {{
+      isUploaded: true,
+      file: data.file,
+      category: "Kullanıcı Kaydı",
+      subtitle: detected.length ? `Tespit: ${{detected.join(", ")}}` : "Belirgin hedef kaynak yok",
+      durationSeconds: data.durationSeconds,
+      windowsAnalyzed: data.windowsAnalyzed,
+      bars: data.bars,
+      predictions: data.predictions,
+      timelines: data.timelines,
+      blobUrl: blobUrl,
+      truth: null
+    }};
+    allClips.unshift(newClip);
+    activeClipIndex = 0;
+    renderTabs();
+    renderStage(true);
+    titleEl.textContent = `Analiz tamamlandı: ${{file.name}}`;
+    subEl.textContent = `${{formatDuration(data.durationSeconds)}} uzunluğundaki kayıt ${{data.windowsAnalyzed}} pencere ile analiz edildi. Yeni dosya yüklemek için tıkla.`;
+  }} catch (err) {{
+    titleEl.textContent = "Tahmin sunucusuna bağlanılamadı!";
+    subEl.textContent = "Dosya yükleme için terminalde 'python src/serveApp.py' komutunun açık olduğundan emin ol. (" + err.message + ")";
+  }}
+}}
+
+document.getElementById("fileInput").addEventListener("change", e => {{
+  if (e.target.files.length) handleFileUpload(e.target.files[0]);
+}});
+
+const dropZone = document.getElementById("dropZone");
+dropZone.addEventListener("dragover", e => {{
+  e.preventDefault();
+  dropZone.classList.add("dragover");
+}});
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+dropZone.addEventListener("drop", e => {{
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer.files.length) handleFileUpload(e.dataTransfer.files[0]);
+}});
 
 document.querySelectorAll(".model-btn").forEach(btn => {{
   btn.addEventListener("click", () => {{
@@ -622,6 +883,13 @@ document.querySelectorAll(".model-btn").forEach(btn => {{
   }});
 }});
 
+waveEl.addEventListener("click", e => {{
+  if (!playerEl.duration) return;
+  const rect = waveEl.getBoundingClientRect();
+  const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  playerEl.currentTime = ratio * playerEl.duration;
+}});
+
 playerEl.addEventListener("timeupdate", () => {{
   const ratio = playerEl.duration ? playerEl.currentTime / playerEl.duration : 0;
   const bars = waveEl.querySelectorAll(".wave-bar");
@@ -629,15 +897,18 @@ playerEl.addEventListener("timeupdate", () => {{
   bars.forEach((b, idx) => b.classList.toggle("played", idx <= activeCount && ratio > 0));
 }});
 
+checkServer();
 renderTabs();
 renderStage(true);
 </script>
 </body>
 </html>
 """
-    out_path = DATA.parent / "listeningDemo.html"
+    web_dir = ROOT / "web"
+    web_dir.mkdir(exist_ok=True)
+    out_path = web_dir / "index.html"
     out_path.write_text(html, encoding="utf8")
-    print(f"Saved interactive demo to {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
+    print(f"Saved web application to {out_path} ({out_path.stat().st_size / 1024:.1f} KB)")
 
 
 if __name__ == "__main__":

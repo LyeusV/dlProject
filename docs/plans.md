@@ -8,15 +8,38 @@
 | 2 | Sesleri ortak örnekleme hızına (22.050 Hz) ve mono kanala dönüştür. 498 × 64 log-Mel önbelleğini üret ve dört odak sınıfın etiket dağılımını denetle. | `dataset/logMelCache/`, [özellik denetimi](featureAudit.md), `docs/logMelExample.png` | Tamamlandı |
 | 3 | OpenMIC pozitif seçim yanlılığını (`pos_weight = N_neg / N_pos`) ve Mel bandı standardizasyonunu (`(x - mean) / std`) içeren ortak eğitim döngüsüyle RNN, LSTM ve 2D CNN modellerini eğit. | `models/openMicRnn4cBest.pt`, `models/openMicLstm4cBest.pt`, `models/openMicCnn4cBest.pt` | Tamamlandı |
 | 4 | Doğrulama kümesinde F1 ve özgüllük (Specificity) dengesini gözeten sınıf eşiklerini seç. Sabit eşiklerle resmî test kümesinde değerlendir. | [Doğrulama raporu](modelValidation.md), [sabit eşikler](validationThresholds.json), [test sonuçları](testResults.md), [ROC ve karışıklık matrisleri](testFigures.pdf) | Tamamlandı |
-| 5 | Uzun ses dosyalarını (MP3/WAV/OGG) 10 saniyelik pencerelerle analiz eden çıkarım aracını (`src/predictAudio.py`) ve kullanıcı arayüzünü hazırla. | `src/predictAudio.py` hazır; Web arayüzü (`web/`) sıradaki adım | Devam ediyor |
+| 5 | Uzun ses dosyalarını (MP3/WAV/OGG) 10 saniyelik pencerelerle analiz eden çıkarım aracını (`src/predictAudio.py`), tek sayfa HTML/JS arayüzünü (`web/index.html`) ve yerel tahmin sunucusunu (`src/serveApp.py`) hazırla. | `web/index.html`, `src/serveApp.py`, `src/predictAudio.py` | Tamamlandı |
 
 ---
+
+## Deneylerin kapsamı
+
+Örnek birimi benzersiz bir 10 saniyelik ses kesitidir. Aynı kesitte birden çok etiket bulunması veya eğitim sırasında zaman ve frekans maskelemesi uygulanması örnek sayısını artırmaz. Ders notunda belirtilen 10.000 örnek eşiği, yalnızca eğitim kesitleri sayılsa bile **20 sınıflı ana deneyde** karşılanır. Dört sınıflı odak deney tek başına bu büyüklüğe ulaşmaz. [Ders yönergesi](courseRequirements.md)
+
+| Deney | Eğitim | Doğrulama | Raporlanan değerlendirme |
+|---|---:|---:|---|
+| Ana deney, 20 sınıf | 12.006 | 2.906 | Doğrulama macro F1 (@0,5): RNN 0,6078, LSTM 0,6409, CNN 0,6822. Bu koşular için resmî test skoru raporlanmadı. |
+| Odak deney, 4 sınıf | 3.604 | 863 | Sabit doğrulama eşikleriyle 1.595 test kesitinde macro F1: RNN 0,8706, LSTM 0,8772, CNN 0,9133. |
+
+Eski sonuçların kaynağı Git sürümü `f93fa54`, `docs/plans.md` ve `docs/lstmValidation.md` dosyalarıdır. Eski LSTM'nin dört odak sınıfındaki doğrulama F1 değerleri ortalandığında yaklaşık 0,8728 elde edilir. Güncel LSTM aynı sınıflarda ve aynı 0,5 eşiğinde 0,8802 alır. Yirmi sınıftan dörde geçiş, görünen skor artışının büyük kısmını açıklar. Mimari, normalizasyon ve eğitim ayarlarının ayrı ayrı katkısı ölçülmedi. [Güncel doğrulama sonuçları](modelValidation.md)
+
+Odak deneyin test accuracy değerleri, her sınıfın bilinen etiketleri için (TP + TN) / (TP + TN + FP + FN) ile hesaplandı. Genel sütunda 1.856 bilinen karar birlikte sayıldı. [Test karışıklık matrisleri](testResults.md)
+
+| Model | Gitar | Piyano | Keman | Vokal | Genel |
+|---|---:|---:|---:|---:|---:|
+| RNN | %87,8 | %88,7 | %80,7 | %78,1 | %83,6 |
+| LSTM | %88,3 | %89,9 | %81,5 | %78,1 | %84,3 |
+| CNN | %92,2 | %91,3 | %84,5 | %87,7 | %88,5 |
+
+Yerel dört sınıflı Latest checkpoint geçmişlerinde LSTM'nin 10–35. epoch arasında eğitim kaybı 0,2668'den 0,1672'ye inerken doğrulama kaybı 0,2962'den 0,3280'e çıktı. Geç dönemde aşırı öğrenme belirtisi en açık bu modelde görüldü. RNN'nin doğrulama F1'i 26–35. epoch arasında 0,8747'den 0,8616'ya geriledi. CNN ise 32. epoch'taki 0,9278'den 35. epoch'ta 0,9251'e geldi ve görece kararlı kaldı. Sonuçlar tek tohum ve OpenMIC'in bilinen etiketleriyle sınırlıdır.
 
 ## 1. Veri bölümü ve dört odak sınıfın kapsamı
 
 `python src/prepareSplits.py` komutu OpenMIC-2018 (20.000 kesit) üzerinde sanatçı kimliklerini 42 tohumuyla karıştırarak eğitim ve doğrulama sanatçılarını ayırır. Sanatçı 15155'in üç eğitim kaydı deney dışında tutulmuştur ([veri denetimi](datasetAudit.md)).
 
-Dört odak sınıf (**gitar `guitar`, piyano `piano`, keman `violin`, vokal `voice`**) için bölüm sayıları ([özellik denetimi](featureAudit.md)):
+20.000 sesin tamamı bütünlük denetiminden geçti. Sanatçı çakışması nedeniyle ayrılan üç kesitten sonra 19.997 kesit kaldı. Bunların 13.935'inde dört hedefin tamamı bilinmiyordu. Kalan 6.062 kesit, arşivin %30,31'idir. Bu 6.062 kesitin %59,45'i eğitimde, %14,24'ü doğrulamada, %26,31'i testte kullanıldı. Her kesitte yalnızca bilinen hedefler kayıp ve metriklere katıldı. [Ses denetimi](audioIntegrity.md) · [Sınıf başına var/yok sayıları ve ortak ses dönüşümü](featureAudit.md)
+
+Dört odak sınıf için bölüm sayıları:
 
 | Bölüm | Toplam kesit | Sanatçı | En az 1 odak sınıfı bilinen kesit | Bilinen odak etiket hücresi |
 |---|---:|---:|---:|---:|
