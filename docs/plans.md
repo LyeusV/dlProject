@@ -134,3 +134,9 @@ Her model hücresindeki üç sayı sırasıyla piyano saptanan, gitar saptanan v
 CNN, *Rat and Cat* doğrulama kesitinde piyanoya %17,2 ve gitara %83,7 verdi. Buna karşılık Evgeny Grinko'nun *Sunset* kesitinde üç model de piyanoyu buldu, gitar skorları %4'ün altında kaldı. Birlikte etiketlenmiş tek test kaydı olan *Lavender* kesitinde üçü de gitarı bulurken piyanoyu kaçırdı. Üç doğrulama kaydı da aynı sanatçıdan geldiği için iki enstrümanın birlikte duyulduğu kayıtlar hakkında genelleme sınırlıdır.
 
 Deneyi yeniden çalıştırmak için proje kökünde `python src/evaluatePianoGuitar.py` kullanılır. Betik OpenMIC-2018 seslerinden ortak log-Mel özelliklerini çıkarır, dört sınıflı Best ağırlıklarının SHA-256 değerlerini ve sınıf sırasını eşik kaydıyla karşılaştırır, ardından kesit kararlarını CSV'ye yazar. Doğrulama bölümü daha önce model ve eşik seçiminde kullanılmıştır. Resmî test sonuçları sabit modellerin geriye dönük hata analizidir. [Sabit eşikler ve model kimlikleri](validationThresholds.json)
+
+### Gitar etiketi bilinmeyen piyano kayıtlarının dinleme denetimi
+
+Eğitimde piyano etiketi pozitif 750 kesitin 46'sında gitar yok, 6'sında gitar var ve 698'inde gitar bilinmiyor. İlk dinleme için son gruptaki kesit anahtarları sıralandı ve Python `random.Random(3573255846).sample(pool, 10)` ile geri koymadan çekildi. Örneklem 10 kayıt ve 9 sanatçı içeriyor. Seçimde model skorları kullanılmadı. Dinleyici gitar için var, yok veya emin değilim seçebilir. [Dinleme sayfası](../thrash/index.html)
+
+Dinleme henüz tamamlanmadı. Bu küçük örneklem, bilinmeyenleri negatif sayma varsayımının ön denetimidir. Doğrulanan dinleyici etiketleriyle yapılacak bir eğitim deneyi, mevcut maskeli eğitimle aynı doğrulama kesitlerinde karşılaştırılabilir. Ayrı kanallı kayıtlarla piyano ve gitarın birlikte tanınmasını değerlendirmek için bir sonraki veri adayı [MedleyDB](https://medleydb.weebly.com/description.html).
