@@ -20,9 +20,45 @@ Her üç model de eğitim kümesinden hesaplanan Mel bandı standardizasyonunu `
 | `web/` | HTML arayüzü, yerel sunucu ve HTML üreticisi. |
 | `docs/` | Proje belgeleri (`project/`), veri (`data/`), model sonuçları (`model/`), yan deneyler (`experiments/`) ve sunumlar (`presentations/`). |
 
-## Ortam ve veri hazırlığı
+## Sıfırdan kurulum
 
-Aşağıdaki komutları proje kökünde PowerShell ile çalıştır. Kurulum Python 3.12, NumPy, SciPy, SoundFile, Matplotlib ve CUDA destekli PyTorch kullanır. OpenMIC arşivinin açılmış içeriği `dataset/openmic-2018/` altında bulunmalıdır ([veri raporu](docs/data/openMicDataset.md#openmic-veri-denetimi) · [ses bütünlüğü](docs/data/openMicDataset.md#ses-bütünlüğü)).
+Gerekenler: Git, [Python 3.12](https://www.python.org/downloads/) ve eğitim için tercihen NVIDIA GPU. Veri arşivi yaklaşık 2,6 GB, log-Mel önbelleği yaklaşık 1,8 GB yer tutar. Açılmış sesler ve sanal ortam için de ayrıca birkaç GB boş alan bırak.
+
+### 1. Projeyi indir ve sanal ortamı kur
+
+```powershell
+git clone https://github.com/LyeusV/dlProject.git
+cd dlProject
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+[requirements.txt](requirements.txt) CUDA 12.8 destekli PyTorch kurar. NVIDIA GPU yoksa yukarıdaki son komut yerine CPU sürümünü kur (eğitim çok daha yavaş olur):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install numpy==2.5.4 scipy==1.18.1 soundfile==0.14.0 matplotlib==3.11.2 python-pptx==1.0.2
+```
+
+### 2. Veri setini indir
+
+`dataset/` klasörü repoya dahil değildir. Kullanılan veri seti [OpenMIC-2018 v1.0.0](https://zenodo.org/records/1432913) (CC BY 4.0).
+
+```powershell
+New-Item -ItemType Directory -Force dataset
+curl.exe -L -o dataset\openMicArchive.tgz https://zenodo.org/records/1432913/files/openmic-2018-v1.0.0.tgz
+(Get-FileHash dataset\openMicArchive.tgz -Algorithm MD5).Hash   # E4CCF187E2BB5AB2E115416E8AAFE7F4
+tar -xzf dataset\openMicArchive.tgz -C dataset
+```
+
+Sonuçta `dataset/openmic-2018/` altında `audio/`, `partitions/`, `openmic-2018.npz` ve `class-map.json` bulunmalıdır.
+
+Eğitilmiş modeller (`models/`) repoda hazırdır. Kendi ses dosyanla tahmin almak için veri seti ve yeniden eğitim gerekmez; doğrudan [web arayüzü](#web-arayüzü-ve-ses-kaydı-yükleme-webindexhtml--serveapppy) bölümüne geçebilirsin.
+
+## Veri hazırlığı
+
+Veri bölümlerini ve log-Mel önbelleğini üretmek için aşağıdaki komutları proje kökünde sırayla çalıştır. Eğitim, eşik seçimi ve temsil karşılaştırması bu adımlara bağlıdır ([veri raporu](docs/data/openMicDataset.md#openmic-veri-denetimi) · [ses bütünlüğü](docs/data/openMicDataset.md#ses-bütünlüğü)).
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.data.prepareSplits

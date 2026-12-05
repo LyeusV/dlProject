@@ -1,0 +1,12 @@
+# Python 3.12
+# CUDA 12.8 build of PyTorch. For CPU only, see the setup section in readme.md.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+numpy==2.5.4
+scipy==1.18.1
+soundfile==0.14.0
+matplotlib==3.11.2
+
+# Only used by src/buildPresentation*.py
+python-pptx==1.0.2
