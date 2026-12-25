@@ -105,7 +105,7 @@ class AppHandler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 100 * 1024 * 1024:
-                self._send_json(400, {"error": "Geçersiz dosya boyutu (최대 100 MB)."})
+                self._send_json(400, {"error": "Geçersiz dosya boyutu (en fazla 100 MB)."})
                 return
             raw_bytes = self.rfile.read(length)
             raw_name = self.headers.get("X-File-Name", "uploaded_audio.mp3")

@@ -21,7 +21,7 @@
 | Ana deney, 20 sınıf | 12.006 | 2.906 | Doğrulama macro F1 (@0,5): RNN 0,6078, LSTM 0,6409, CNN 0,6822. Bu koşular için resmî test skoru raporlanmadı. |
 | Odak deney, 4 sınıf | 3.604 | 863 | Sabit doğrulama eşikleriyle 1.595 test kesitinde macro F1: RNN 0,8706, LSTM 0,8772, CNN 0,9133. |
 
-Eski sonuçların kaynağı Git sürümü `f93fa54`, `docs/plans.md` ve `docs/lstmValidation.md` dosyalarıdır. Eski LSTM'nin dört odak sınıfındaki doğrulama F1 değerleri ortalandığında yaklaşık 0,8728 elde edilir. Güncel LSTM aynı sınıflarda ve aynı 0,5 eşiğinde 0,8802 alır. Yirmi sınıftan dörde geçiş, görünen skor artışının büyük kısmını açıklar. Mimari, normalizasyon ve eğitim ayarlarının ayrı ayrı katkısı ölçülmedi. [Güncel doğrulama sonuçları](../model/modelValidation.md)
+Eski sonuçların kaynağı Git sürümü `f1b8922`, `docs/plans.md` ve `docs/lstmValidation.md` dosyalarıdır. Eski LSTM'nin dört odak sınıfındaki doğrulama F1 değerleri ortalandığında yaklaşık 0,8728 elde edilir. Güncel LSTM aynı sınıflarda ve aynı 0,5 eşiğinde 0,8802 alır. Yirmi sınıftan dörde geçiş, görünen skor artışının büyük kısmını açıklar. Mimari, normalizasyon ve eğitim ayarlarının ayrı ayrı katkısı ölçülmedi. [Güncel doğrulama sonuçları](../model/modelValidation.md)
 
 Odak deneyin test accuracy değerleri, her sınıfın bilinen etiketleri için (TP + TN) / (TP + TN + FP + FN) ile hesaplandı. Genel sütunda 1.856 bilinen karar birlikte sayıldı. [Test karışıklık matrisleri](../model/testResults.md)
 

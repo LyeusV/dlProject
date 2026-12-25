@@ -1,4 +1,4 @@
-"""Twenty-class OpenMIC architectures from f93fa54."""
+"""Twenty-class OpenMIC architectures from f1b8922."""
 from torch import nn
 
 from audioFeatures import BANDS

@@ -1,6 +1,6 @@
 # OpenMIC model karşılaştırması
 
-Bu deney, `f93fa54` sürümündeki 20 sınıflı RNN, LSTM ve CNN mimarilerini yeniden eğitir. Web uygulaması aynı sesi hem bu modellere hem ana projenin dört sınıflı modellerine dinletir. `old/` deneyin kalıcı proje dizinidir. Yeniden eğitilen üç `Best.pt` dosyası bu dizinde sürüm kontrolüne alınır.
+Bu deney, `f1b8922` sürümündeki 20 sınıflı RNN, LSTM ve CNN mimarilerini yeniden eğitir. Web uygulaması aynı sesi hem bu modellere hem ana projenin dört sınıflı modellerine dinletir. `old/` deneyin kalıcı proje dizinidir. Yeniden eğitilen üç `Best.pt` dosyası bu dizinde sürüm kontrolüne alınır.
 
 ## Yerel servis
 

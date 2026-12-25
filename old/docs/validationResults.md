@@ -13,7 +13,7 @@ Toplam 2906 doğrulama kesitinin 863 tanesinde en az bir odak sınıf etiketi bi
 
 ## Tarihsel koşularla karşılaştırma
 
-Referans değerler `f93fa54:docs/plans.md` içindeki 20 sınıflı doğrulama tablosundan alındı. Yeni değerler bu dizindeki Best ağırlıkları tekrar yüklenerek hesaplandı. Epoch ve kayıp aynı ağırlık dosyasındaki eğitim geçmişindendir.
+Referans değerler `f1b8922:docs/plans.md` içindeki 20 sınıflı doğrulama tablosundan alındı. Yeni değerler bu dizindeki Best ağırlıkları tekrar yüklenerek hesaplandı. Epoch ve kayıp aynı ağırlık dosyasındaki eğitim geçmişindendir.
 
 | Model | Yeni en iyi epoch | Yeni doğrulama kaybı | Referans macro F1 | Yeni macro F1 |
 |---|---:|---:|---:|---:|

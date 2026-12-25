@@ -17,8 +17,9 @@ Her üç model de eğitim kümesinden hesaplanan Mel bandı standardizasyonunu `
 |---|---|
 | `src/data/` | Veri bölümleri, ortak ses dönüşümü ve log-Mel önbelleği. |
 | `src/model/` | Eğitim (`train/`), doğrulama (`validation/`), test (`test/`) ve ortak çıkarım kodu. |
+| `src/report/` | Proje raporunu üretir: önce `python -m src.report.drawFigures`, sonra `python -m src.report.buildReport` (Windows ve Word gerekir, `--pdf` PDF de üretir). |
 | `web/` | HTML arayüzü, yerel sunucu ve HTML üreticisi. |
-| `docs/` | Proje belgeleri (`project/`), veri (`data/`), model sonuçları (`model/`), yan deneyler (`experiments/`) ve sunumlar (`presentations/`). |
+| `docs/` | Proje belgeleri (`project/`), veri (`data/`), model sonuçları (`model/`), yan deneyler (`experiments/`) sunumlar (`presentations/`) ve proje raporu (`reports/`). |
 
 ## Sıfırdan kurulum
 
